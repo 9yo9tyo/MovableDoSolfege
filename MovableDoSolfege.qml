@@ -1818,17 +1818,18 @@ MuseScore {
     }
 
     function buildSyllable(step, alter, system, withAcc, accStyle) {
-        var base = plugin.syllables[system][step];
+        // 松下式は方式そのもの、またはアメリカ式で変化音の書き方に松下式を選んだ場合に使う。
+        // 幹音の綴りも揃えるため、5 度は so になる。
+        var useMat = (system === "mat") || (system === "american" && accStyle === 2);
+        var base = useMat ? plugin.matBase[step] : plugin.syllables[system][step];
         if (alter === 0) return base;
-        // 「変化音に ♯ / ♭ を付ける」がオフなら、方式を問わず幹音だけを返す。
-        if (!withAcc) return base;
+        // 「変化音に ♯ / ♭ を付ける」がオフなら、方式の幹音だけを返す。
+        if (!withAcc) return plugin.syllables[system][step];
 
         var up = alter > 0;
         var n = Math.abs(alter);
 
-        // 松下式は方式そのものが変化音の規則を持つため、変化音の選択は見ない。
-        if (system === "mat") return matSyllable(step, alter);
-        if (system === "american" && accStyle === 2) return matSyllable(step, alter);
+        if (useMat) return matSyllable(step, alter);
         if (system === "american" && n === 1) {
             if (accStyle === 0) {
                 // 拡張規則: 全 21 音にシラブルを与える
