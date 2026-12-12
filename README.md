@@ -4,7 +4,7 @@
 
 - ファイル: `MovableDoSolfege.qml`
 - 対象: MuseScore Studio 4.x（4.0 以降）
-- ライセンス: GPL-3.0（MuseScore 本体と同一）
+- ライセンス: GPL-3.0（MuseScore 本体と同一）。ライセンス全文はリポジトリルートの LICENSE を参照。
 
 ## 1. 設置と起動
 

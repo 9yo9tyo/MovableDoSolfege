@@ -63,6 +63,7 @@ import QtQuick 2.9
 import QtQuick.Controls 2.2
 import QtQuick.Layouts 1.2
 import MuseScore 3.0
+import "lib/textmatch.js" as TextMatchLib
 
 MuseScore {
     id: plugin
@@ -106,52 +107,14 @@ MuseScore {
     readonly property var ksMinor: [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17]
 
     // 削除対象の判定に使う「階名らしい文字列」の集合（3 方式すべて＋変化記号）
-    readonly property var solfegeSet: (function () {
-        var set = {};
-        var jp = ["ハ", "ニ", "ホ", "ヘ", "ト", "イ", "ロ"];
-        var de = ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"];
-        var am = ["do", "re", "mi", "fa", "sol", "la", "ti",
-                  "di", "ri", "fi", "si", "li", "ra", "me", "se", "le", "te"];
-        var i, k, marks;
-        for (i = 0; i < jp.length; i++) {
-            set[jp[i]] = 1;
-            set["嬰" + jp[i]] = 1;
-            set["変" + jp[i]] = 1;
-            set["重嬰" + jp[i]] = 1;
-            set["重変" + jp[i]] = 1;
-        }
-        for (i = 0; i < de.length; i++) {
-            set[de[i]] = 1;
-            for (k = 1; k <= 2; k++) {
-                marks = "";
-                for (var m = 0; m < k; m++) marks += "♯";
-                set[de[i] + marks] = 1;
-                marks = "";
-                for (var n = 0; n < k; n++) marks += "♭";
-                set[de[i] + marks] = 1;
-            }
-        }
-        for (i = 0; i < am.length; i++) set[am[i]] = 1;
-        // 拡張シラブル（mii / tii / de / fe）
-        var amExt = ["mii", "tii", "de", "fe"];
-        for (i = 0; i < amExt.length; i++) set[amExt[i]] = 1;
-        // 松下式のシラブル（so / ro / ma / sa / lo / ta）。di などは上で登録済み。
-        var mat = ["so", "ro", "ma", "sa", "lo", "ta"];
-        for (i = 0; i < mat.length; i++) set[mat[i]] = 1;
-        // 音名として書かれたテキスト（C D E F G A B / Cis / H など）も対象に含める。
-        // 1 文字の C や H も削除対象になる点に注意。
-        var notes = ["C", "D", "E", "F", "G", "A", "B", "H",
-                     "C♯", "D♯", "E♯", "F♯", "G♯", "A♯", "B♯",
-                     "C♭", "D♭", "E♭", "F♭", "G♭", "A♭", "B♭",
-                     "C♯♯", "D♯♯", "E♯♯", "F♯♯", "G♯♯", "A♯♯", "B♯♯",
-                     "C♭♭", "D♭♭", "E♭♭", "F♭♭", "G♭♭", "A♭♭", "B♭♭",
-                     "Cis", "Dis", "Eis", "Fis", "Gis", "Ais", "His",
-                     "Ces", "Des", "Es", "Fes", "Ges", "As",
-                     "Cisis", "Disis", "Eisis", "Fisis", "Gisis", "Aisis", "Hisis",
-                     "Ceses", "Deses", "Eses", "Feses", "Geses", "Asas", "Heses"];
-        for (i = 0; i < notes.length; i++) set[notes[i]] = 1;
-        return set;
-    })()
+    // 削除対象の判定に使う「階名らしい文字列」の集合（3 方式すべて＋変化記号）。
+    // 集合の定義は lib/textmatch.js へ分離した (#6)。1 文字音名は含まない (#2)。
+    readonly property var solfegeSet: TextMatchLib.buildSolfegeSet()
+
+    // 1 文字音名（C / A / B / H など）は譜表テキスト・和音記号・運指などと
+    // 衝突して誤削除の恐れがあるため、既定の削除候補から外す (#2)。
+    // 定義は lib/textmatch.js へ分離した (#6)。
+    readonly property var riskySingle: TextMatchLib.buildRiskySingle()
 
     //===========================================================  配色
     // ダイアログの背景色はアプリのテーマが決める。ここでは文字色だけを合わせる。
@@ -690,7 +653,9 @@ MuseScore {
             startTick:  0,
             endTick:    scoreEndTick(score),
             scoreEnd:   scoreEndTick(score),
-            hasSelection: false
+            hasSelection: false,
+            valid: true,          // 処理を続行してよいか (#3)
+            failReason: ""
         };
 
         var probe = score.newCursor();
@@ -699,7 +664,7 @@ MuseScore {
 
         r.startStaff = probe.staffIdx;
         r.startTick = probe.tick;
-        r.hasSelection = (r.startTick > 0);
+        r.hasSelection = true; // 選択の先頭セグメントが取れた時点で選択あり（tick===0 も選択に数える）
         probe.rewind(2); // SELECTION_END
         r.endStaff = probe.staffIdx;
         var endT = probe.tick;
@@ -709,12 +674,14 @@ MuseScore {
         if (r.startStaff > r.endStaff) {
             var tmp = r.startStaff; r.startStaff = r.endStaff; r.endStaff = tmp;
         }
-        // 範囲が空・逆行なら、スコア全体へ広げる（空のまま何もしない状態を防ぐ）
-        if (!(r.endTick > r.startTick)) {
-            r.startTick = 0;
-            r.startStaff = 0;
-            r.endStaff = score.nstaves - 1;
-            r.endTick = r.scoreEnd > 0 ? r.scoreEnd : 1;
+        // 範囲が空・逆行・範囲外なら処理を中止する（スコア全体へ広げない）。
+        // 意図的な全スコア処理は「選択なし」の経路が担う (#3)。
+        if (!(r.endTick > r.startTick) || r.startStaff < 0 || r.endStaff >= score.nstaves
+                || r.startTick < 0 || r.endTick > r.scoreEnd) {
+            r.valid = false;
+            r.failReason = "選択範囲の取得に失敗しました (start=" + r.startTick
+                           + ", end=" + r.endTick + ", staff=" + r.startStaff + "\u301c" + r.endStaff + ")";
+            dbg(r.failReason);
         }
         return r;
     }
@@ -883,6 +850,11 @@ MuseScore {
             + " / nstaves " + curScore.nstaves
             + " / スコア末尾 " + range.scoreEnd
             + (range.hasSelection ? " / 選択あり" : " / 選択なし");
+        if (range.valid === false) {
+            plugin.statusText = "範囲取得失敗: " + range.failReason
+                + "\n削除・付与は実行しませんでした。スコア全体への処理は、範囲を選択しない状態で実行してください。";
+            return { cfg: cfg, range: range, aborted: true };
+        }
         return { cfg: cfg, range: range };
     }
 
@@ -903,6 +875,7 @@ MuseScore {
         var ctx   = beginOperation();
         var cfg   = ctx.cfg;
         var range = ctx.range;
+        if (ctx.aborted) return; // 範囲取得失敗時は何もしない (#3)
 
         var targets = collectRemovalTargets(cfg, range);
         var removed = removeExisting(targets);
@@ -937,6 +910,7 @@ MuseScore {
         var ctx   = beginOperation();
         var cfg   = ctx.cfg;
         var range = ctx.range;
+        if (ctx.aborted) return; // 範囲取得失敗時は何もしない (#3)
 
         var notes     = collectNotes(cfg, range);
         var decisions = buildDecisions(cfg, range, notes);
@@ -1471,9 +1445,13 @@ MuseScore {
     function acceptText(el, type, removeMode, out) {
         plugin.diag.cand++;
         var txt = textOf(el);
-        if (removeMode === 1 && !isSolfegeText(txt)) {
-            plugin.diag.excluded.push({ type: type, text: rawTextOf(el) });
-            return;
+        if (removeMode === 1) {
+            var t = txt.replace(/^\s+|\s+$/g, "");
+            // 1 文字音名（C / A / B / H など）は既定では削除しない (#2)
+            if (!isSolfegeText(t) || plugin.riskySingle[t] === 1) {
+                plugin.diag.excluded.push({ type: type, text: rawTextOf(el) });
+                return;
+            }
         }
         if (pushUnique(out, el)) plugin.diag.matched++;
     }
@@ -1483,13 +1461,7 @@ MuseScore {
     // 例: <font size="8"/>do  このままでは階名集合との完全一致に載らないので、
     // タグを落として実文字列にしてから照合する。
     function stripMarkup(str) {
-        if (!str) return "";
-        var v = "" + str;
-        v = v.replace(/<[^>]*>/g, "");
-        v = v.replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-        v = v.replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
-        v = v.replace(/\u00a0/g, " ");
-        return v;
+        return TextMatchLib.stripMarkup(str);
     }
 
     // 要素の表示文字列（マークアップを除去したもの）
@@ -1517,30 +1489,12 @@ MuseScore {
     // 階名の 1 要素を判定する。変化記号を落としても集合に載るなら階名とみなす。
     // これで重変化（do♯♯ / mi♭♭ / 嬰嬰ハ）や、標準に名前のない音（do♭ / mi♯）も拾える。
     function isSolfegeWord(w) {
-        var q = w.replace(/^\s+|\s+$/g, "");
-        if (q.length === 0) return false;
-        if (plugin.solfegeSet[q] === 1) return true;
-        var n = q.replace(/^[嬰変]+/, "").replace(/[♯♭#b]+$/, "");
-        if (n.length === 0 || n === q) return false;
-        return plugin.solfegeSet[n] === 1;
+        return TextMatchLib.isSolfegeWord(w, plugin.solfegeSet);
     }
 
     // 階名として解釈できる文字列か（前後の空白は無視）
     function isSolfegeText(str) {
-        if (!str) return false;
-        var t = str.replace(/^\s+|\s+$/g, "");
-        if (t.length === 0) return false;
-        if (isSolfegeWord(t)) return true;
-        // 和音の全構成音を 1 つにまとめた表記（例: ハ・ホ・ト）
-        if (t.indexOf("・") > 0) {
-            var parts = t.split("・");
-            if (parts.length < 2) return false;
-            for (var i = 0; i < parts.length; i++) {
-                if (!isSolfegeWord(parts[i])) return false;
-            }
-            return true;
-        }
-        return false;
+        return TextMatchLib.isSolfegeText(str, plugin.solfegeSet);
     }
 
     // 要素の子要素を安全に取り出す
