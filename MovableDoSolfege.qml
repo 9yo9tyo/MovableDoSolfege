@@ -690,7 +690,9 @@ MuseScore {
             startTick:  0,
             endTick:    scoreEndTick(score),
             scoreEnd:   scoreEndTick(score),
-            hasSelection: false
+            hasSelection: false,
+            valid: true,          // 処理を続行してよいか (#3)
+            failReason: ""
         };
 
         var probe = score.newCursor();
@@ -699,7 +701,7 @@ MuseScore {
 
         r.startStaff = probe.staffIdx;
         r.startTick = probe.tick;
-        r.hasSelection = (r.startTick > 0);
+        r.hasSelection = true; // 選択の先頭セグメントが取れた時点で選択あり（tick===0 も選択に数える）
         probe.rewind(2); // SELECTION_END
         r.endStaff = probe.staffIdx;
         var endT = probe.tick;
@@ -709,12 +711,14 @@ MuseScore {
         if (r.startStaff > r.endStaff) {
             var tmp = r.startStaff; r.startStaff = r.endStaff; r.endStaff = tmp;
         }
-        // 範囲が空・逆行なら、スコア全体へ広げる（空のまま何もしない状態を防ぐ）
-        if (!(r.endTick > r.startTick)) {
-            r.startTick = 0;
-            r.startStaff = 0;
-            r.endStaff = score.nstaves - 1;
-            r.endTick = r.scoreEnd > 0 ? r.scoreEnd : 1;
+        // 範囲が空・逆行・範囲外なら処理を中止する（スコア全体へ広げない）。
+        // 意図的な全スコア処理は「選択なし」の経路が担う (#3)。
+        if (!(r.endTick > r.startTick) || r.startStaff < 0 || r.endStaff >= score.nstaves
+                || r.startTick < 0 || r.endTick > r.scoreEnd) {
+            r.valid = false;
+            r.failReason = "選択範囲の取得に失敗しました (start=" + r.startTick
+                           + ", end=" + r.endTick + ", staff=" + r.startStaff + "\u301c" + r.endStaff + ")";
+            dbg(r.failReason);
         }
         return r;
     }
@@ -883,6 +887,11 @@ MuseScore {
             + " / nstaves " + curScore.nstaves
             + " / スコア末尾 " + range.scoreEnd
             + (range.hasSelection ? " / 選択あり" : " / 選択なし");
+        if (range.valid === false) {
+            plugin.statusText = "範囲取得失敗: " + range.failReason
+                + "\n削除・付与は実行しませんでした。スコア全体への処理は、範囲を選択しない状態で実行してください。";
+            return { cfg: cfg, range: range, aborted: true };
+        }
         return { cfg: cfg, range: range };
     }
 
@@ -903,6 +912,7 @@ MuseScore {
         var ctx   = beginOperation();
         var cfg   = ctx.cfg;
         var range = ctx.range;
+        if (ctx.aborted) return; // 範囲取得失敗時は何もしない (#3)
 
         var targets = collectRemovalTargets(cfg, range);
         var removed = removeExisting(targets);
@@ -937,6 +947,7 @@ MuseScore {
         var ctx   = beginOperation();
         var cfg   = ctx.cfg;
         var range = ctx.range;
+        if (ctx.aborted) return; // 範囲取得失敗時は何もしない (#3)
 
         var notes     = collectNotes(cfg, range);
         var decisions = buildDecisions(cfg, range, notes);
