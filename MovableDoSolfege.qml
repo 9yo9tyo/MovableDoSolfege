@@ -138,9 +138,9 @@ MuseScore {
         // 松下式のシラブル（so / ro / ma / sa / lo / ta）。di などは上で登録済み。
         var mat = ["so", "ro", "ma", "sa", "lo", "ta"];
         for (i = 0; i < mat.length; i++) set[mat[i]] = 1;
-        // 音名として書かれたテキスト（C D E F G A B / Cis / H など）も対象に含める。
-        // 1 文字の C や H も削除対象になる点に注意。
-        var notes = ["C", "D", "E", "F", "G", "A", "B", "H",
+        // 音名として書かれたテキスト（Cis / H など 2 文字以上）も対象に含める。
+        // 1 文字音名（C / A / B / H）は riskySingle に分離し、既定では削除しない (#2)。
+        var notes = [
                      "C♯", "D♯", "E♯", "F♯", "G♯", "A♯", "B♯",
                      "C♭", "D♭", "E♭", "F♭", "G♭", "A♭", "B♭",
                      "C♯♯", "D♯♯", "E♯♯", "F♯♯", "G♯♯", "A♯♯", "B♯♯",
@@ -1482,9 +1482,13 @@ MuseScore {
     function acceptText(el, type, removeMode, out) {
         plugin.diag.cand++;
         var txt = textOf(el);
-        if (removeMode === 1 && !isSolfegeText(txt)) {
-            plugin.diag.excluded.push({ type: type, text: rawTextOf(el) });
-            return;
+        if (removeMode === 1) {
+            var t = txt.replace(/^\s+|\s+$/g, "");
+            // 1 文字音名（C / A / B / H など）は既定では削除しない (#2)
+            if (!isSolfegeText(t) || plugin.riskySingle[t] === 1) {
+                plugin.diag.excluded.push({ type: type, text: rawTextOf(el) });
+                return;
+            }
         }
         if (pushUnique(out, el)) plugin.diag.matched++;
     }
