@@ -1,0 +1,60 @@
+# probe_api.qml — API 動作確認プローブ（#1）手順書
+
+MuseScore 実機で未確認 API の動作を一括確認するテスト専用プラグインです。配布物には含めません。
+
+## 重要: 結果の記録はスクリーンショットが基本です
+
+**MuseScore Studio 4.7.8（Windows）では、probe の結果をプログラム的に書き出す経路がすべて使えません**（実測・詳細は `docs/compat.md` を参照）:
+
+| 経路 | 4.7.8 での状況 |
+|---|---|
+| `FileIO` によるファイル出力 | ❌ `FileIO is not a type`（型が存在しない） |
+| `console.log` → 本体ログ | ❌ 拡張機能コンテキストでは本体ログに流れない |
+| ダイアログからのコピー | ❌ 拡張機能のダイアログではクリップボードに渡らない |
+
+そのため、結果の取得と記録は **ダイアログのスクリーンショット** を基本としてください:
+
+1. probe を実行すると、ダイアログに「API プローブ結果: OK n / FAIL n / WARN・SKIP n」と結果の全文が表示される
+2. **ダイアログのスクリーンショットを撮る**（Windows: Win+Shift+S など）
+3. スクリーンショットを PR コメントへ添付する（これが実機確認の記録になる）
+4. 要点（各 API の OK/FAIL・実行日時・バージョン情報）を `docs/compat.md` のテンプレートへ手動転記する
+
+補助として、`FileIO` を持つ環境では probe_api.qml と同じフォルダへ `MovableDoSolfege_probe.log` を出力し、`console.log` が本体ログに流れる環境では `MDS-PROBE` 目印で検索できます。いずれも 4.7.8 では使えません（結果内の「FileIO:」の行に出力可否が表示されます）。
+
+## 使い方
+
+1. ブランチ `test/4-test-harness` の `tools/probe_api.qml` を取得する
+2. プラグインフォルダへコピーする:
+   - macOS: `cp tools/probe_api.qml ~/Documents/MuseScore4/Plugins/`
+   - Windows (PowerShell): `copy tools\probe_api.qml "$env:USERPROFILE\Documents\MuseScore4\Plugins\"`
+   - ※ 古いバージョンをコピーしていた場合は必ず上書きする
+3. MuseScore を（再）起動する（プラグイン一覧は起動時に読み込まれるため）
+4. 確認用スコアを開く
+5. 初回のみ `Plugins` > `Manage Plugins` で「移動ド階名 API プローブ」を有効化
+6. `Plugins` > `移動ド階名 API プローブ` を実行する
+
+## 合格条件（ログ／ダイアログに表示される各行）
+
+| 出力 | 合格条件 |
+|---|---|
+| `Cursor.keySignature` | 数値を返す |
+| `note.tpc` / `note.tpc2` | 数値を返す |
+| `Cursor.add(STAFF_TEXT)` | `OK` |
+| `removeElement(STAFF_TEXT)` | `OK` |
+| `rewind(SELECTION_START)` | 選択状態で `segment あり` |
+
+全項目 `OK` なら PR のマージ判断に使えます。`FAIL` が出た場合はマージを中断し、該当 API と検討中の回避策を PR コメントへ記載してください。
+
+## バージョン履歴と既知の制約
+
+| バージョン | 変更 / 制約 |
+|---|---|
+| v1.1〜v1.3 | `FileIO` を静的に使用。4.7.8 では QML の読み込み自体が失敗（ダイアログが空になる） |
+| v1.4 | `plugin` id 参照を使用。4.7.8 の ExtensionBuilder 経由では `ReferenceError: plugin is not defined` |
+| v1.5 | id 参照を廃止し実機で成功（7 項目すべて OK）。ただしダイアログからのコピーが機能しないことが判明 |
+| **v1.6（現行）** | 取得経路を整理: ダイアログ表示（目視・スクショ用）＋ FileIO 環境では同階層ログ ＋ MDS-PROBE 目印付き console 出力。4.7.8 ではスクショが唯一の確実な記録方法 |
+
+## 関連ドキュメント
+
+- 実行結果の記録先とテンプレート: [`docs/compat.md`](../docs/compat.md)
+- 実測に基づく制約の一覧（4.7.8 / Windows）: `docs/compat.md` の「記録済みの実行結果」
