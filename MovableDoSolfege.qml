@@ -29,8 +29,9 @@
 //   「調」で長調・短調・主音を明示した場合は経路探索をせず、区間ごとに即決する。
 //
 // 既存テキストの削除
-//   1: 階名らしいテキストだけ削除（UI の既定）
+//   1: 階名らしいテキストだけ削除（UI の既定。1 文字音名は対象外）
 //   2: 範囲内の譜表テキストをすべて削除
+//   3: 音名テキストも削除（明示。1 文字音名を含む。それ以外は対象外）
 //   削除は「削除を実行」で単独に行い、付与とはコマンドを分ける（上記）。
 //
 // アメリカ式の変化音
@@ -482,7 +483,8 @@ MuseScore {
                     width: 280
                     model: [
                         "階名らしいテキストだけ",
-                        "範囲内の譜表テキストをすべて"
+                        "範囲内の譜表テキストをすべて",
+                        "音名も削除（明示）"
                     ]
                     currentIndex: 0
                 }
@@ -1336,7 +1338,7 @@ MuseScore {
     //=========================================================  小道具
     //=======================================================  既存テキストの削除
     // 予備経路: 範囲を選択し、selection.elements から譜表テキストとシステムテキストを集める
-    // （removeMode: 1=階名らしいものだけ, 2=範囲内の譜表テキストすべて）
+    // （removeMode: 1=階名らしいものだけ, 2=範囲内の譜表テキストすべて, 3=音名も削除（明示））
     // selectRange が要素を返さない場合があるため、主経路は collectTextsBySegment。
     function collectTextsInRange(startTick, endTick, startStaff, endStaff, removeMode) {
         var out = [];
@@ -1445,10 +1447,12 @@ MuseScore {
     function acceptText(el, type, removeMode, out) {
         plugin.diag.cand++;
         var txt = textOf(el);
-        if (removeMode === 1) {
+        if (removeMode === 1 || removeMode === 3) {
             var t = txt.replace(/^\s+|\s+$/g, "");
-            // 1 文字音名（C / A / B / H など）は既定では削除しない (#2)
-            if (!isSolfegeText(t) || plugin.riskySingle[t] === 1) {
+            // 既定モード(1): 1 文字音名（C / A / B / H など）は削除しない (#2)
+            // 明示モード(3): 音名テキストも削除する。それ以外のテキストは対象外 (#2)
+            if (!isSolfegeText(t)
+                    && !(removeMode === 3 && plugin.riskySingle[t] === 1)) {
                 plugin.diag.excluded.push({ type: type, text: rawTextOf(el) });
                 return;
             }
@@ -1565,7 +1569,9 @@ MuseScore {
     // 削除内容をコンソールへ出力する（removeMode: 1=階名らしいもの, 2=すべて）
     function logRemoval(targets, removed, removeMode) {
         console.log("==== 移動ド階名: 既存テキストの削除（モード " + removeMode
-                    + (removeMode === 2 ? "・範囲内すべて" : "・階名らしいもの") + "）====");
+                    + (removeMode === 2 ? "・範囲内すべて"
+                       : removeMode === 3 ? "・音名も削除（明示）" : "・階名らしいもの")
+                    + "）====");
         console.log("対象 " + targets.length + " 件 / 削除 " + removed + " 件");
         for (var i = 0; i < targets.length && i < plugin.logListLimit; i++) {
             console.log("  ・" + textOf(targets[i]));
