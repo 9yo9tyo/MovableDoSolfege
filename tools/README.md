@@ -21,6 +21,13 @@ MuseScore 実機で未確認 API の動作を一括確認するテスト専用�
 
 補助として、`FileIO` を持つ環境では probe_api.qml と同じフォルダへ `MovableDoSolfege_probe.log` を出力し、`console.log` が本体ログに流れる環境では `MDS-PROBE` 目印で検索できます。いずれも 4.7.8 では使えません（結果内の「FileIO:」の行に出力可否が表示されます）。
 
+> **この挙動は MuseScore 側の既知問題です**（probe の不具合ではありません）:
+> - 拡張機能ダイアログにフォーカスがあるとキーボード操作が効かない（`UiCtxUnknown` 問題。MS 4.7 でも未修正）→ [MuseScore #24673](https://github.com/musescore/MuseScore/issues/24673)
+> - プラグイン API にはクリップボードアクセスが存在しない → [musescore.org #329615](https://musescore.org/en/node/329615)
+> - `console.log` が Windows では本体ログ・端末のいずれにも出ない（4.x 全般）→ [MuseScore #34266](https://github.com/musescore/MuseScore/issues/34266)
+>
+> Qt 本来の `TextEdit` はコピー機能を持つため（[Qt 6 ドキュメント](https://doc.qt.io/qt-6/qml-qtquick-textedit.html)）、直る可能性はあるものの本体修正待ちです。
+
 ## 使い方
 
 1. ブランチ `test/4-test-harness` の `tools/probe_api.qml` を取得する

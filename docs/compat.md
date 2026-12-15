@@ -103,3 +103,12 @@ v1.6 を実行したが、MuseScore 本体ログ（`MuseScore_*.log`）に `MDS-
 この環境での結果の記録は、**ダイアログのスクリーンショットを添付する**（または表示内容を手動で転記する）方法を基本とする。`MDS-PROBE` の目印付き console 出力は、console.log がログへ流れる環境（旧バージョン等）でのみ機能する。
 
 ※ なお、結果の取得方法に関わらず、**v1.5 の実行で主要 API 7 項目すべて `OK` の確認は済んでいる**（上の記録を参照）。残るはこの記録方法の整備のみ。
+
+### 出典（上記の制約は 4.7.8 固有ではなく 4.x の既知問題）
+
+- **拡張機能ダイアログにフォーカスがあるとキーボード操作（Ctrl+C など）が効かない問題**: MuseScore 本体の UI コンテキスト解決の不具合。プラグインのウィンドウにフォーカスがあるとき `currentUiContext()` が `UiCtxUnknown` になり、アクションが「no one can handle the action」として破棄される。修正の試み（commit `48aa4949d8`、PR #24887）があるが実効せず、**MS 4.7 でも未修正**と報告されている → [MuseScore issue #24673](https://github.com/musescore/MuseScore/issues/24673)
+- **プラグイン API からのクリップボードアクセス（入出力とも）が存在しない** → [musescore.org フォーラム #329615](https://musescore.org/en/node/329615)
+- **`console.log` が Windows の本体ログ・端末のいずれにも出力されない問題**（4.x 全般。Linux 端末では出る。3.x の Plugin Creator にあった出力ペーンは 4.x で廃止）→ [MuseScore issue #34266](https://github.com/musescore/MuseScore/issues/34266)
+- Qt 本来の `TextEdit` はクリップボード対応（`cut()/copy()/paste()`）を持つため、Ctrl+C が効かないのは Qt/QML の仕様ではなく MuseScore 側のフォーカス解決の問題 → [Qt 6 TextEdit ドキュメント](https://doc.qt.io/qt-6/qml-qtquick-textedit.html)
+
+**結論**: スクリーンショットによる記録は暫定対処ではなく、MuseScore 側の問題（#24673 / #34266）が解決されるまでの間、この環境での正規の記録方法。
