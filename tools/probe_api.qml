@@ -1,37 +1,37 @@
-// 移動ド階名 - API 動作確認用プローブ (#1)  v1.4
+// 移動ド階名 - API 動作確認用プローブ (#1)  v1.5
 // テスト専用。配布物には含めない。
-// v1.4 の変更（v1.3 の FileIO が原因で QML 全体の読み込みが失敗していたため）
-//   - FileIO を静的宣言しない。実行時に Qt.createQmlObject で生成を試み、
-//     使える環境だけログファイルへ書き出す（MuseScore Studio 4.7.8 では
-//     「FileIO is not a type」のためログ出力は不可。ダイアログからのコピーで代替）
-//   - 出力先は probe_api.qml と同じフォルダ（Qt.resolvedUrl で解決）を最優先にする
-//   - UI は QtQuick 基本要素のみ（TextEdit は選択・コピー可能。Controls に依存しない）
-//   - 実行直後に結果を全選択する。Ctrl+C でそのままコピーできる
+// v1.5 の変更（v1.4 の「ReferenceError: plugin is not defined」を修正）
+//   - ルート要素の id（plugin）参照をすべて廃止。MuseScore Studio 4.7.8 の
+//     ExtensionBuilder 経由では id 参照が未定義になるため、ルートのプロパティは
+//     名前なしで直接アクセスする（QML のスコープ規則で有効）
+//   - それ以外の v1.4 の方針は維持:
+//     FileIO は実行時に生成を試み、使える環境だけ QML と同じフォルダへログ出力。
+//     UI は QtQuick 基本要素のみ。実行直後に結果を全選択（Ctrl+C でコピー）
 import QtQuick 2.9
 import MuseScore 3.0
 
 MuseScore {
-    version: "1.4"
+    version: "1.5"
     description: "未確認 API の成否を一括記録するプローブ (#1)。結果をダイアログに表示してコピーできる"
     menuPath: "Plugins.移動ド階名 API プローブ"
     pluginType: "dialog"
     width: 680
     height: 560
 
-    property var  _fileIo: null      // 遅延生成した FileIO（無ければ null）
+    property var  fileIoObj: null    // 遅延生成した FileIO（無ければ null）
     property string lastLogPath: ""  // 書き出せたログのフルパス
 
     //-------------------------------------------------- FileIO の遅延生成
     // FileIO が無い環境（例: MuseScore Studio 4.7.8）では null を返す。
-    function fileIoObject() {
-        if (plugin._fileIo !== null) return plugin._fileIo;
+    function getFileIo() {
+        if (fileIoObj !== null) return fileIoObj;
         try {
-            plugin._fileIo = Qt.createQmlObject(
-                'import MuseScore 3.0\nFileIO { }\n', plugin, "dynFileIO");
+            fileIoObj = Qt.createQmlObject(
+                'import MuseScore 3.0\nFileIO { }\n', this, "dynFileIO");
         } catch (e) {
-            plugin._fileIo = null;
+            fileIoObj = null;
         }
-        return plugin._fileIo;
+        return fileIoObj;
     }
 
     //-------------------------------------------------- url → プラットフォームのパス
@@ -59,7 +59,7 @@ MuseScore {
         try { r.push("スコア名: " + curScore.name); } catch (e5) {}
         try { r.push("スコアの保存バージョン: " + curScore.mscoreVersion); }
         catch (e6) { r.push("スコアの保存バージョン: 取得失敗"); }
-        r.push("FileIO: " + (fileIoObject() ? "利用可能（ログ出力あり）" : "この環境では利用不可（ダイアログからコピー）"));
+        r.push("FileIO: " + (getFileIo() ? "利用可能（ログ出力あり）" : "この環境では利用不可（ダイアログからコピー）"));
         return r;
     }
 
@@ -76,14 +76,14 @@ MuseScore {
     }
 
     function writeLog(text) {
-        var io = fileIoObject();
+        var io = getFileIo();
         if (!io) return false;
         var paths = candidatePaths();
         for (var i = 0; i < paths.length; i++) {
             try {
                 io.source = paths[i];
                 io.write(text);
-                plugin.lastLogPath = paths[i];
+                lastLogPath = paths[i];
                 return true;
             } catch (e) {}
         }
@@ -175,15 +175,9 @@ MuseScore {
 
             var ok = writeLog(text);
             if (ok) {
-                text += "\n\n→ テキストログにも出力しました: " + plugin.lastLogPath;
+                text += "\n\n→ テキストログにも出力しました: " + lastLogPath;
             }
 
-            var okN = 0, failN = 0, otherN = 0;
-            for (var i = 0; i < res.length; i++) {
-                if (res[i].indexOf("OK") === 0) okN++;
-                else if (res[i].indexOf("FAIL") === 0) failN++;
-                else otherN++;
-            }
             outText.text = text;
             outText.selectAll(); // 実行直後に全選択。Ctrl+C でそのままコピーできる
             console.log(text);
