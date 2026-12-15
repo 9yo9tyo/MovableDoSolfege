@@ -1,28 +1,27 @@
-// 移動ド階名 - API 動作確認用プローブ (#1)  v1.5
+// 移動ド階名 - API 動作確認用プローブ (#1)  v1.6
 // テスト専用。配布物には含めない。
-// v1.5 の変更（v1.4 の「ReferenceError: plugin is not defined」を修正）
-//   - ルート要素の id（plugin）参照をすべて廃止。MuseScore Studio 4.7.8 の
-//     ExtensionBuilder 経由では id 参照が未定義になるため、ルートのプロパティは
-//     名前なしで直接アクセスする（QML のスコープ規則で有効）
-//   - それ以外の v1.4 の方針は維持:
-//     FileIO は実行時に生成を試み、使える環境だけ QML と同じフォルダへログ出力。
-//     UI は QtQuick 基本要素のみ。実行直後に結果を全選択（Ctrl+C でコピー）
+// v1.6 の変更（v1.5 のダイアログからの Ctrl+C コピーが実機で機能しないため）
+//   - 結果の取得経路の基本を「MuseScore 本体のログファイル」へ変更。
+//     console.log の出力は MuseScore 本体のログ
+//     (%LOCALAPPDATA%/MuseScore/MuseScore4/logs/MuseScore_*.log)
+//     に記録される。探しやすくするため全行に "MDS-PROBE" の目印を付ける。
+//   - ダイアログへの表示は維持（動作確認と要約の見せる用。コピーは当てにしない）
+//   - FileIO は実行時に生成を試み、使える環境だけ QML と同じフォルダへもログ出力
+//   - UI は QtQuick 基本要素のみ
 import QtQuick 2.9
 import MuseScore 3.0
 
 MuseScore {
-    version: "1.5"
-    description: "未確認 API の成否を一括記録するプローブ (#1)。結果をダイアログに表示してコピーできる"
+    version: "1.6"
+    description: "未確認 API の成否を一括記録するプローブ (#1)。結果は MuseScore ログとダイアログに出る"
     menuPath: "Plugins.移動ド階名 API プローブ"
     pluginType: "dialog"
     width: 680
     height: 560
 
-    property var  fileIoObj: null    // 遅延生成した FileIO（無ければ null）
-    property string lastLogPath: ""  // 書き出せたログのフルパス
+    property var  fileIoObj: null
+    property string lastLogPath: ""
 
-    //-------------------------------------------------- FileIO の遅延生成
-    // FileIO が無い環境（例: MuseScore Studio 4.7.8）では null を返す。
     function getFileIo() {
         if (fileIoObj !== null) return fileIoObj;
         try {
@@ -34,37 +33,29 @@ MuseScore {
         return fileIoObj;
     }
 
-    //-------------------------------------------------- url → プラットフォームのパス
     function urlToPath(u) {
         var s = "" + u;
         if (s.indexOf("file://") === 0) {
             s = s.replace(/^file:\/\/\/?/, "");
-            if (/^\/[A-Za-z]:/.test(s)) s = s.substring(1); // Windows の "/C:/..." 対策
+            if (/^\/[A-Za-z]:/.test(s)) s = s.substring(1);
             s = decodeURIComponent(s);
         }
         return s;
     }
 
-    //-------------------------------------------------- 環境情報（結果の先頭に記録）
     function envLines() {
         var r = [];
         r.push("実行日時: " + (new Date()).toISOString());
         try { r.push("OS: " + Qt.platform.os); } catch (e) { r.push("OS: 取得失敗"); }
-        try { r.push("MuseScore.version: " + MuseScore.version); }
-        catch (e1) { r.push("MuseScore.version: 取得失敗"); }
-        try { r.push("MuseScore.apiVersion: " + MuseScore.apiVersion); }
-        catch (e2) { r.push("MuseScore.apiVersion: 取得失敗"); }
         try { r.push("Qt.application.version: " + Qt.application.version); }
         catch (e3) { r.push("Qt.application.version: 取得失敗"); }
         try { r.push("スコア名: " + curScore.name); } catch (e5) {}
         try { r.push("スコアの保存バージョン: " + curScore.mscoreVersion); }
         catch (e6) { r.push("スコアの保存バージョン: 取得失敗"); }
-        r.push("FileIO: " + (getFileIo() ? "利用可能（ログ出力あり）" : "この環境では利用不可（ダイアログからコピー）"));
+        r.push("FileIO: " + (getFileIo() ? "利用可能（QML 同階層へもログ出力）" : "利用不可（MuseScore ログから取得）"));
         return r;
     }
 
-    //-------------------------------------------------- ログ出力先の候補
-    // 最優先は probe_api.qml 自身と同じフォルダ。以降は代替候補。
     function candidatePaths() {
         var name = "MovableDoSolfege_probe.log";
         var out = [];
@@ -90,7 +81,6 @@ MuseScore {
         return false;
     }
 
-    //-------------------------------------------------- 本体のプローブ
     function probe() {
         var r = [];
         var score = curScore;
@@ -131,7 +121,6 @@ MuseScore {
         return r;
     }
 
-    //-------------------------------------------------- ダイアログ（基本要素のみ）
     Rectangle {
         anchors.fill: parent
         color: "#2c2d30"
@@ -142,15 +131,19 @@ MuseScore {
             spacing: 8
 
             Text {
-                color: "#ffffff"
+                color: "#ffffcc"
                 font.pixelSize: 13
-                text: "下のテキストを選択してコピーしてください（実行直後に全選択済み。Ctrl+C でコピー）"
+                width: parent.width
+                wrapMode: Text.WrapAnywhere
+                text: "結果は MuseScore 本体のログファイルに記録されます。\n"
+                    + "ログ: %LOCALAPPDATA%\\MuseScore\\MuseScore4\\logs\\MuseScore_日時.log\n"
+                    + "エディタで開き「MDS-PROBE」を検索してください。"
             }
 
             TextEdit {
                 id: outText
                 width: parent.width
-                height: parent.height - 32
+                height: parent.height - 60
                 readOnly: true
                 wrapMode: TextEdit.WrapAnywhere
                 font.pixelSize: 12
@@ -162,28 +155,38 @@ MuseScore {
         }
     }
 
-    //-------------------------------------------------- 実行
     function runProbe() {
         var text = "";
         try {
             var res = probe();
-            var lines = ["=== 移動ド階名 API プローブ (#1) ==="];
+            var lines = ["=== MDS-PROBE START (#1) ==="];
             lines = lines.concat(envLines());
             lines = lines.concat(res);
-            lines = lines.concat(["=== プローブ終了 ==="]);
+            lines = lines.concat(["=== MDS-PROBE END ==="]);
             text = lines.join("\n");
+
+            // MuseScore 本体ログへ。各行に目印を付け、検索で引けるようにする
+            for (var i = 0; i < lines.length; i++) {
+                console.log("MDS-PROBE | " + lines[i]);
+            }
 
             var ok = writeLog(text);
             if (ok) {
-                text += "\n\n→ テキストログにも出力しました: " + lastLogPath;
+                text += "\n\n→ QML 同階層にもログを出力しました: " + lastLogPath;
             }
 
-            outText.text = text;
-            outText.selectAll(); // 実行直後に全選択。Ctrl+C でそのままコピーできる
-            console.log(text);
+            var okN = 0, failN = 0, otherN = 0;
+            for (var j = 0; j < res.length; j++) {
+                if (res[j].indexOf("OK") === 0) okN++;
+                else if (res[j].indexOf("FAIL") === 0) failN++;
+                else otherN++;
+            }
+
+            outText.text = "API プローブ結果: OK " + okN + " / FAIL " + failN
+                         + " / WARN・SKIP " + otherN + "\n\n" + text;
         } catch (eAll) {
+            console.log("MDS-PROBE | ERROR " + eAll);
             outText.text = "プローブの実行中にエラー: " + eAll + "\n\n" + text;
-            outText.selectAll();
         }
     }
 
