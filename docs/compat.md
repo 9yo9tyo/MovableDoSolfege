@@ -65,4 +65,27 @@ ERROR | ExtensionBuilder::load | ".../tools/probe_api.qml:25 FileIO is not a typ
 
 ### 判定
 
-- [ ] （v1.4 の実行結果をここに記録する）
+### 環境（2026-12-15, probe v1.5 による成功記録）
+- 記録日: 2026-12-15（実行日時 2026-12-15T13:16:39Z）
+- OS: Windows（`OS: windows`）
+- MuseScore バージョン: **MuseScore Studio 4.7.8, build 261202124**（`Qt.application.version = 4.7.8` より）
+- 検証スコア: Score（未保存の新規スコア）
+- FileIO: 利用不可（4.7.8 の制約どおり。ダイアログからのコピーで取得）
+
+### 結果（全項目 OK）
+
+```
+OK   Cursor.keySignature = 2
+OK   note.tpc = 20
+OK   note.tpc2 = 20
+OK   note.placement = 1
+OK   Cursor.add(STAFF_TEXT)
+OK   removeElement(STAFF_TEXT)
+OK   rewind(SELECTION_START): segment あり
+```
+
+### 判定
+
+- [x] 全項目 `OK` → probe は合格。PR のマージ判断に使える
+- 新たに判明した互換性情報: `MuseScore.version` / `MuseScore.apiVersion` は拡張機能コンテキストでは `undefined` になる（バージョンは `Qt.application.version` から取得する必要がある）
+- 補足: 今回は未保存の新規スコアでの確認。#1 の受け入れテスト完了時には、複数段・転調・タイ入りの固定確認用スコアでの再実施を推奨
