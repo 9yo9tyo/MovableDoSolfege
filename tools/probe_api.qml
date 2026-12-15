@@ -1,28 +1,38 @@
-// 移動ド階名 - API 動作確認用プローブ (#1)  v1.3
+// 移動ド階名 - API 動作確認用プローブ (#1)  v1.4
 // テスト専用。配布物には含めない。
-// v1.3 の変更
-//   - ログを「probe_api.qml と同じフォルダ」へ出力する（最優先。Qt.resolvedUrl で
-//     自分自身の置かれたディレクトリを特定する）
-//   - 失敗時は MuseScore 一時フォルダ → ユーザーフォルダ → 相対パスの順に試す
-//   - ダイアログの UI を最小構成（Rectangle + Text のみ。Controls を使わない）にして
-//     描画失敗を排除した。ダイアログには出力先パスと結果の要約だけを出す
-//   - 結果の全文はログファイルからコピーする（ダイアログはコピー不可の Text のため）
-//   - console.log は MuseScore 4 では通常表示されないため、あてにしない
+// v1.4 の変更（v1.3 の FileIO が原因で QML 全体の読み込みが失敗していたため）
+//   - FileIO を静的宣言しない。実行時に Qt.createQmlObject で生成を試み、
+//     使える環境だけログファイルへ書き出す（MuseScore Studio 4.7.8 では
+//     「FileIO is not a type」のためログ出力は不可。ダイアログからのコピーで代替）
+//   - 出力先は probe_api.qml と同じフォルダ（Qt.resolvedUrl で解決）を最優先にする
+//   - UI は QtQuick 基本要素のみ（TextEdit は選択・コピー可能。Controls に依存しない）
+//   - 実行直後に結果を全選択する。Ctrl+C でそのままコピーできる
 import QtQuick 2.9
 import MuseScore 3.0
 
 MuseScore {
-    version: "1.3"
-    description: "未確認 API の成否を一括記録するプローブ (#1)。結果をテキストログへ書き出す"
+    version: "1.4"
+    description: "未確認 API の成否を一括記録するプローブ (#1)。結果をダイアログに表示してコピーできる"
     menuPath: "Plugins.移動ド階名 API プローブ"
     pluginType: "dialog"
     width: 680
-    height: 520
+    height: 560
 
-    property string lastLogPath: ""   // 書き出せたログのフルパス（空なら出力失敗）
-    property string lastLogHint: ""   // 失敗時に次に試してほしい場所の案内
+    property var  _fileIo: null      // 遅延生成した FileIO（無ければ null）
+    property string lastLogPath: ""  // 書き出せたログのフルパス
 
-    FileIO { id: logIo }
+    //-------------------------------------------------- FileIO の遅延生成
+    // FileIO が無い環境（例: MuseScore Studio 4.7.8）では null を返す。
+    function fileIoObject() {
+        if (plugin._fileIo !== null) return plugin._fileIo;
+        try {
+            plugin._fileIo = Qt.createQmlObject(
+                'import MuseScore 3.0\nFileIO { }\n', plugin, "dynFileIO");
+        } catch (e) {
+            plugin._fileIo = null;
+        }
+        return plugin._fileIo;
+    }
 
     //-------------------------------------------------- url → プラットフォームのパス
     function urlToPath(u) {
@@ -35,7 +45,7 @@ MuseScore {
         return s;
     }
 
-    //-------------------------------------------------- 環境情報（ログ先頭に記録）
+    //-------------------------------------------------- 環境情報（結果の先頭に記録）
     function envLines() {
         var r = [];
         r.push("実行日時: " + (new Date()).toISOString());
@@ -49,12 +59,12 @@ MuseScore {
         try { r.push("スコア名: " + curScore.name); } catch (e5) {}
         try { r.push("スコアの保存バージョン: " + curScore.mscoreVersion); }
         catch (e6) { r.push("スコアの保存バージョン: 取得失敗"); }
+        r.push("FileIO: " + (fileIoObject() ? "利用可能（ログ出力あり）" : "この環境では利用不可（ダイアログからコピー）"));
         return r;
     }
 
     //-------------------------------------------------- ログ出力先の候補
-    // 最優先は probe_api.qml 自身と同じフォルダ（Qt.resolvedUrl で解決）。
-    // 以降は MuseScore 一時フォルダ → ユーザーフォルダ → 相対パス。
+    // 最優先は probe_api.qml 自身と同じフォルダ。以降は代替候補。
     function candidatePaths() {
         var name = "MovableDoSolfege_probe.log";
         var out = [];
@@ -62,32 +72,21 @@ MuseScore {
         try { out.push(urlToPath(MuseScore.tempPath() + "/" + name)); } catch (e1) {}
         try { out.push(urlToPath(MuseScore.tempPath + "/" + name)); } catch (e2) {}
         try { out.push(urlToPath(MuseScore.userPath + "/" + name)); } catch (e3) {}
-        out.push(name); // 相対パス（最後の手段）
         return out;
     }
 
-    function tryWrite(path, text) {
-        try {
-            logIo.source = path;
-            logIo.write(text);
-            return true;
-        } catch (e) {
-            return false;
-        }
-    }
-
     function writeLog(text) {
+        var io = fileIoObject();
+        if (!io) return false;
         var paths = candidatePaths();
-        var failed = [];
         for (var i = 0; i < paths.length; i++) {
-            plugin.lastLogPath = "";
-            if (tryWrite(paths[i], text)) {
+            try {
+                io.source = paths[i];
+                io.write(text);
                 plugin.lastLogPath = paths[i];
                 return true;
-            }
-            failed.push(paths[i]);
+            } catch (e) {}
         }
-        plugin.lastLogHint = "出力を試した場所:\n  " + failed.join("\n  ");
         return false;
     }
 
@@ -132,55 +131,65 @@ MuseScore {
         return r;
     }
 
-    //-------------------------------------------------- ダイアログ（最小構成）
+    //-------------------------------------------------- ダイアログ（基本要素のみ）
     Rectangle {
         anchors.fill: parent
         color: "#2c2d30"
 
-        Text {
-            id: outText
+        Column {
             anchors.fill: parent
-            anchors.margins: 16
-            color: "#ffffff"
-            font.pixelSize: 13
-            wrapMode: Text.WrapAnywhere
-            text: "実行中です…"
+            anchors.margins: 12
+            spacing: 8
+
+            Text {
+                color: "#ffffff"
+                font.pixelSize: 13
+                text: "下のテキストを選択してコピーしてください（実行直後に全選択済み。Ctrl+C でコピー）"
+            }
+
+            TextEdit {
+                id: outText
+                width: parent.width
+                height: parent.height - 32
+                readOnly: true
+                wrapMode: TextEdit.WrapAnywhere
+                font.pixelSize: 12
+                color: "#ffffff"
+                selectByMouse: true
+                persistentSelection: true
+                text: "スコアを開いた状態で再実行してください。"
+            }
         }
     }
 
     //-------------------------------------------------- 実行
     function runProbe() {
-        var summary = "";
+        var text = "";
         try {
             var res = probe();
             var lines = ["=== 移動ド階名 API プローブ (#1) ==="];
             lines = lines.concat(envLines());
             lines = lines.concat(res);
             lines = lines.concat(["=== プローブ終了 ==="]);
-            var text = lines.join("\n");
+            text = lines.join("\n");
 
             var ok = writeLog(text);
             if (ok) {
-                summary = "ログを出力しました。\n\n" + plugin.lastLogPath
-                        + "\n\nこのファイルを開いて結果をコピーし、docs/compat.md へ転記してください。";
-            } else {
-                summary = "ログの出力に失敗しました。\n" + plugin.lastLogHint
-                        + "\n\nフォルダに書き込み権限がない可能性があります。"
-                        + "probe_api.qml をデスクトップなど書き込める場所へ移して再実行してください。";
+                text += "\n\n→ テキストログにも出力しました: " + plugin.lastLogPath;
             }
 
-            // 要約（OK/FAIL の件数）もダイアログに出す
-            var okN = 0, failN = 0, warnN = 0;
+            var okN = 0, failN = 0, otherN = 0;
             for (var i = 0; i < res.length; i++) {
                 if (res[i].indexOf("OK") === 0) okN++;
                 else if (res[i].indexOf("FAIL") === 0) failN++;
-                else warnN++;
+                else otherN++;
             }
-            outText.text = "API プローブ結果: OK " + okN + " / FAIL " + failN
-                         + " / WARN・SKIP " + warnN + "\n\n" + summary;
+            outText.text = text;
+            outText.selectAll(); // 実行直後に全選択。Ctrl+C でそのままコピーできる
             console.log(text);
         } catch (eAll) {
-            outText.text = "プローブの実行中にエラー: " + eAll;
+            outText.text = "プローブの実行中にエラー: " + eAll + "\n\n" + text;
+            outText.selectAll();
         }
     }
 

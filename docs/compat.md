@@ -47,4 +47,22 @@
 
 ## 記録済みの実行結果
 
-（まだ記録はありません。新しいものをこの下に追加します）
+### 環境
+- 記録日: 2026-12-15（MuseScore 本体ログより）
+- OS: Windows（`Gui platform: "windows"`）
+- MuseScore バージョン: **MuseScore Studio 4.7.8, build: 261202124**
+- プラグイン配置先: `C:/Users/<ユーザー名>/OneDrive/ドキュメント/MuseScore4/Plugins/tools/probe_api.qml`
+
+### 結果（probe v1.3 までの失敗記録。再現防止のため残す）
+
+```
+ERROR | ExtensionBuilder::load | Failed to load QML file: .../tools/probe_api.qml
+ERROR | ExtensionBuilder::load | ".../tools/probe_api.qml:25 FileIO is not a type"
+```
+
+- **判明した制約: MuseScore Studio 4.7.8 のプラグイン API には `FileIO` 型が存在しない。** FileIO を使うプローブ（v1.1〜v1.3）は QML の読み込み自体が失敗し、ダイアログが空・ログ出力もコンソール出力も行われない。
+- そのため **v1.4 からは FileIO に依存しない**。FileIO が使える環境では QML と同じフォルダへログを出力し、使えない環境ではダイアログに表示したテキストをコピーする。
+
+### 判定
+
+- [ ] （v1.4 の実行結果をここに記録する）
