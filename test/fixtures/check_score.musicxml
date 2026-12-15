@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="3.1">
+  <work>
+    <work-title>移動ド階名 確認用スコア (#1)</work-title>
+  </work>
+  <identification>
+    <encoding>
+      <software>MovableDoSolfege test fixture</software>
+      <supports element="key" type="yes"/>
+    </encoding>
+  </identification>
+  <part-list>
+    <score-part id="P1">
+      <part-name>Piano</part-name>
+      <score-instrument id="P1-I1">
+        <instrument-name>Piano</instrument-name>
+      </score-instrument>
+    </score-part>
+  </part-list>
+
+  <part id="P1">
+    <!-- ============ 段 1（右譜表）: 転調とタイを含む ============ -->
+    <measure number="1">
+      <attributes>
+        <divisions>2</divisions>
+        <key><fifths>2</fifths></key> <!-- D長調 -->
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line></clef>
+      </attributes>
+      <!-- 主音・導音・終止の証拠になる旋律（D長調） -->
+      <note><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><type>half</type></note>
+      <note><pitch><step>E</step><octave>5</octave></pitch><duration>2</duration><type>quarter</type></note>
+      <note><pitch><step>F</step><alter>1</alter><octave>5</octave></pitch><duration>2</duration><type>quarter</type></note>
+    </measure>
+    <measure number="2">
+      <!-- 和音（同一tickに複数note） -->
+      <note><pitch><step>D</step><octave>5</octave></pitch><duration>2</duration><type>quarter</type>
+        <notations><chord/></notations>
+      </note>
+      <note><pitch><step>F</step><alter>1</alter><octave>5</octave></pitch><duration>2</duration><type>quarter</type></note>
+      <note><pitch><step>A</step><octave>5</octave></pitch><duration>4</duration><type>half</type></note>
+      <!-- 転調直前のドミナント風進行 -->
+      <note><pitch><step>E</step><octave>5</octave></pitch><duration>2</duration><type>quarter</type></note>
+      <note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>2</duration><type>quarter</type></note>
+    </measure>
+
+    <!-- ===== 転調: D長調 → F長調（+3 key fifths: 2 → -1） ===== -->
+    <measure number="3">
+      <attributes>
+        <key><fifths>-1</fifths></key>
+      </attributes>
+      <note><pitch><step>F</step><octave>5</octave></pitch><duration>4</duration><type>half</type>
+        <notations>
+          <tied type="start"/>
+        </notations>
+      </note>
+      <note><pitch><step>F</step><octave>5</octave></pitch><duration>4</duration><type>half</type>
+        <notations>
+          <tied type="stop"/>
+        </notations>
+      </note>
+    </measure>
+    <measure number="4">
+      <!-- F長調内の旋律（タイあり・小節をまたぐ） -->
+      <note><pitch><step>A</step><octave>5</octave></pitch><duration>3</duration><type>quarter</type><dot/></note>
+      <note><pitch><step>B</step><alter>-1</alter><octave>5</octave></pitch><duration>1</duration><type>16th</type>
+        <notations><tied type="start"/></notations>
+      </note>
+      <note><pitch><step>B</step><alter>-1</alter><octave>5</octave></pitch><duration>4</duration><type>half</type>
+        <notations><tied type="stop"/></notations>
+      </note>
+      <note><pitch><step>G</step><octave>5</octave></pitch><duration>4</duration><type>half</type></note>
+      <!-- 補足: 4/4 拍子に対して total duration = 12 divisions = 6 quarters。
+           実際は読みやすさ優先で、拍子をまたぐ箇所があっても判定対象になることを確認する -->
+    </measure>
+
+    <!-- ===== 再転調: F長調 → イ短調（key: -1 → 0） ===== -->
+    <measure number="5">
+      <attributes>
+        <key><fifths>0</fifths></key>
+      </attributes>
+      <note><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><type>half</type></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration><type>half</type></note>
+    </measure>
+    <measure number="6">
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><type>quarter</type></note>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><type>quarter</type></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration><type>half</type></note>
+    </measure>
+
+    <!-- ============ 段 2（左譜表）: 低音の伴奏（音域差で判定への寄与を分ける） ============ -->
+    <measure number="1">
+      <attributes>
+        <divisions>2</divisions>
+        <key><fifths>2</fifths></key>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef><sign>F</sign><line>4</line></clef>
+      </attributes>
+      <note><pitch><step>D</step><octave>3</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+    <measure number="2">
+      <note><pitch><step>A</step><octave>2</octave></pitch><duration>4</duration><type>half</type></note>
+      <note><pitch><step>D</step><octave>3</octave></pitch><duration>4</duration><type>half</type></note>
+    </measure>
+    <measure number="3">
+      <attributes>
+        <key><fifths>-1</fifths></key>
+      </attributes>
+      <note><pitch><step>F</step><octave>3</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+    <measure number="4">
+      <note><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><type>half</type></note>
+      <note><pitch><step>F</step><octave>3</octave></pitch><duration>4</duration><type>half</type></note>
+    </measure>
+    <measure number="5">
+      <attributes>
+        <key><fifths>0</fifths></key>
+      </attributes>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+    <measure number="6">
+      <note><pitch><step>A</step><octave>2</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+  </part>
+</score-partwise>
