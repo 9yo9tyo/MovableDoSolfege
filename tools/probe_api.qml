@@ -1,30 +1,30 @@
-// 移動ド階名 - API 動作確認用プローブ (#1)
+// 移動ド階名 - API 動作確認用プローブ (#1)  v1.2
 // テスト専用。配布物には含めない。
-// MuseScore で実行すると、未確認 API の成否を「ダイアログ・コンソール・テキストログ」の
-// 3 箇所へ出力する。コンソールがコピーできない環境でも、ログファイルからそのまま
-// docs/compat.md へ転記できる。
-// ログ先頭には実行環境（日時・OS・バージョン情報）を記録する。
+// v1.2 の変更
+//   - ダイアログを Rectangle + TextArea で構成し直した（v1.1 は直置きの Text が
+//    描画されず窓だけ空になるケースがあった）
+//   - 結果をダイアログ内の TextArea に表示。テキストとして選択・コピーできる
+//     （実行直後に全選択済み。Ctrl+C でコピー）
+//   - 同じ内容をテキストログ MovableDoSolfege_probe.log にも書き出す
+//   - console.log は MuseScore 4 では通常表示されないため、あてにしない
 import QtQuick 2.9
+import QtQuick.Controls 2.2
 import MuseScore 3.0
 
 MuseScore {
-    version: "1.1"
-    description: "未確認 API の成否を一括記録するプローブ (#1)。結果はテキストログにも書き出す"
+    version: "1.2"
+    description: "未確認 API の成否を一括記録するプローブ (#1)。ダイアログ内でコピー可能"
     menuPath: "Plugins.移動ド階名 API プローブ"
     pluginType: "dialog"
-    width: 640
-    height: 560
+    width: 680
+    height: 600
 
-    property string logPath: ""     // 書き出せたログのフルパス（空なら出力失敗）
-    property string logNote: ""
+    property string lastLogPath: ""   // 書き出せたログのフルパス（空なら出力失敗）
 
-    // MuseScore プラグイン API 提供の FileIO（QFile ラッパー）
+    // MuseScore プラグイン API 提供の FileIO
     FileIO {
         id: logIo
-        onError: {
-            plugin.logNote = "FileIO エラー";
-            console.log("移動ド階名プローブ: FileIO エラー (arguments=" + arguments + ")");
-        }
+        onError: console.log("移動ド階名プローブ: FileIO エラー")
     }
 
     //-------------------------------------------------- 環境情報（ログ先頭に記録）
@@ -40,8 +40,6 @@ MuseScore {
         catch (e2) { r.push("MuseScore.apiVersion: 取得失敗"); }
         try { r.push("Qt.application.version: " + Qt.application.version); }
         catch (e3) { r.push("Qt.application.version: 取得失敗"); }
-        try { r.push("プラグイン自身の version: " + version); }
-        catch (e4) { r.push("プラグイン自身の version: 取得失敗"); }
 
         // スコアの情報（どのファイルで検証したかの記録用）
         try { r.push("スコア名: " + curScore.name); } catch (e5) {}
@@ -61,16 +59,15 @@ MuseScore {
         return out;
     }
 
-    // 候補の先頭から順に書き込み、成功したパスを logPath へ残す
+    // 候補の先頭から順に書き込み、成功したパスを lastLogPath へ残す
     function writeLog(text) {
         var paths = candidatePaths();
         for (var i = 0; i < paths.length; i++) {
-            plugin.logPath = "";
-            plugin.logNote = "";
+            plugin.lastLogPath = "";
             try {
                 logIo.source = paths[i];
                 logIo.write(text);
-                plugin.logPath = paths[i];
+                plugin.lastLogPath = paths[i];
                 return true;
             } catch (e) {
                 console.log("移動ド階名プローブ: ログ出力の試行に失敗: " + paths[i] + " (" + e + ")");
@@ -124,16 +121,46 @@ MuseScore {
         return r;
     }
 
-    Text {
-        id: outText
+    //-------------------------------------------------- ダイアログ本体
+    Rectangle {
+        id: panel
         anchors.fill: parent
-        anchors.margins: 12
-        wrapMode: Text.WrapAnywhere
-        font.pixelSize: 12
-        text: "スコアを開いた状態で再実行してください。"
+        color: "transparent"
+
+        Column {
+            anchors.fill: parent
+            anchors.margins: 12
+            spacing: 8
+
+            Row {
+                spacing: 8
+                Button {
+                    id: rerunBtn
+                    text: "もう一度実行"
+                    onClicked: runProbe()
+                }
+                Button {
+                    text: "全選択（Ctrl+C でコピー）"
+                    onClicked: outText.selectAll()
+                }
+            }
+
+            TextArea {
+                id: outText
+                width: parent.width
+                height: parent.height - rerunBtn.height - 24
+                readOnly: true
+                wrapMode: TextArea.WrapAnywhere
+                font.pixelSize: 12
+                selectByMouse: true
+                persistentSelection: true
+                text: "スコアを開いた状態で「もう一度実行」を押してください。"
+            }
+        }
     }
 
-    onRun: {
+    //-------------------------------------------------- 実行
+    function runProbe() {
         var res = probe();
         var lines = ["=== 移動ド階名 API プローブ (#1) ==="];
         lines = lines.concat(envLines());
@@ -142,16 +169,16 @@ MuseScore {
 
         var text = lines.join("\n");
         var ok = writeLog(text);
-
-        var disp = text;
         if (ok) {
-            disp += "\n\n→ ログを出力しました: " + plugin.logPath;
+            text += "\n\n→ テキストログに出力しました: " + plugin.lastLogPath;
         } else {
-            disp += "\n\n→ ログの出力に失敗しました。画面をスクリーンショットに撮ってください。";
+            text += "\n\n→ テキストログの出力に失敗しました。上のテキストを全選択してコピーしてください。";
         }
-        if (plugin.logNote !== "") disp += "\n※ " + plugin.logNote;
 
-        outText.text = disp;
-        console.log(text);
+        outText.text = text;
+        outText.selectAll(); // 実行直後に全選択。Ctrl+C でそのままコピーできる
+        console.log(text);   // MuseScore 4 の既定設定では表示されない（代替は上の 2 つ）
     }
+
+    onRun: runProbe()
 }

@@ -5,7 +5,7 @@
 ## 記録の手順
 
 1. `test/4-test-harness` ブランチで probe を実行する（手順は各 PR 本文を参照）
-2. 出力されたログ `MovableDoSolfege_probe.log` の中身を、下のテンプレートへ転記する
+2. ダイアログに表示されたテキストをコピーする（実行直後に全選択済み。Ctrl+C でコピー。または出力されたログ `MovableDoSolfege_probe.log` の中身を使う）
 3. 転記したセクションをこのファイルに追記してコミットし、`test/4-test-harness` へ push する:
 
    ```bash
