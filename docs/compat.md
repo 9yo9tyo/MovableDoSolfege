@@ -106,8 +106,8 @@ v1.6 を実行したが、MuseScore 本体ログ（`MuseScore_*.log`）に `MDS-
 
 ### 出典（上記の制約は 4.7.8 固有ではなく 4.x の既知問題）
 
-- **拡張機能ダイアログにフォーカスがあるとキーボード操作（Ctrl+C など）が効かない問題**: MuseScore 本体の UI コンテキスト解決の不具合。プラグインのウィンドウにフォーカスがあるとき `currentUiContext()` が `UiCtxUnknown` になり、アクションが「no one can handle the action」として破棄される。修正の試み（commit `48aa4949d8`、PR #24887）があるが実効せず、**MS 4.7 でも未修正**と報告されている → [MuseScore issue #24673](https://github.com/musescore/MuseScore/issues/24673)
-- **プラグイン API からのクリップボードアクセス（入出力とも）が存在しない** → [musescore.org フォーラム #329615](https://musescore.org/en/node/329615)
+- **拡張機能ダイアログにフォーカスがある間、`cmd()` など API 経由のアクションが黙って失敗する問題**: MuseScore 本体の UI コンテキスト解決の不具合。プラグインのウィンドウにフォーカスがあるとき `currentUiContext()` が `UiCtxUnknown` になり、`UiCtxNotationOpened` を要求するアクションが「no one can handle the action」として破棄される。dialog 型プラグイン向けには修正の試み（commit `48aa4949d8`、PR #24887）があるが、form 型拡張（apiversion=2）では **MS 4.7 でも未修正**と報告されている → [MuseScore issue #24673](https://github.com/musescore/MuseScore/issues/24673)
+- **プラグイン API には専用のクリップボード機能が存在しない**（入出力とも。不可視 `TextEdit` 要素を使う回避策がフォーラムで報告されているが、本環境の拡張機能ダイアログでは実測においてコピー不可） → [musescore.org フォーラム #329615](https://musescore.org/en/node/329615)
 - **`console.log` が Windows の本体ログ・端末のいずれにも出力されない問題**（4.x 全般。Linux 端末では出る。3.x の Plugin Creator にあった出力ペーンは 4.x で廃止）→ [MuseScore issue #34266](https://github.com/musescore/MuseScore/issues/34266)
 - Qt 本来の `TextEdit` はクリップボード対応（`cut()/copy()/paste()`）を持つため、Ctrl+C が効かないのは Qt/QML の仕様ではなく MuseScore 側のフォーカス解決の問題 → [Qt 6 TextEdit ドキュメント](https://doc.qt.io/qt-6/qml-qtquick-textedit.html)
 
