@@ -19,6 +19,20 @@ node tools/verify_dist.js   # dist の検証（テスト＋等価性＋静的性
 - **改行コードは問わない**: 入力の BOM と CRLF はビルド時に LF へ正規化する。Windows の作業コピー（`core.autocrlf=true`）でもそのまま実行できる（`tests/build_dist.test.js` で固定）
 - ソースは `MovableDoSolfege.qml` と `lib/textmatch.js`。編集はこちらに対して行い、dist は再生成する
 
+### リリース（手動・Actions を使わない場合）
+
+GitHub Actions が使えない／止まっている環境でも、同じ検証を通したうえで手元からリリースできる。
+
+```bash
+node --test && node tools/build_dist.js && node tools/verify_dist.js
+git tag v4.8          # MovableDoSolfege.qml の version と一致させる
+git push origin v4.8
+gh release create v4.8 dist/MovableDoSolfege_v4.8.zip dist/SHA256SUMS \
+  --title "MovableDoSolfege v4.8" --notes-file <(sed -n '1,40p' README.md)
+```
+
+タグを push したくない場合は `gh release create` だけでもよい（タグは自動で作られる）。zip と `SHA256SUMS` の両方を添付する。
+
 ---
 
 # probe_api.qml — API 動作確認プローブ（#1）手順書
