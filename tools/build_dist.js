@@ -248,7 +248,8 @@ function main() {
     }
 
     const zipName = "MovableDoSolfege_v" + version + ".zip";
-    const zip = makeZip("MovableDoSolfege.qml", text);
+    // 解凍したらフォルダごと Plugins へ置けるよう、zip にはフォルダを含める
+    const zip = makeZip("MovableDoSolfege/MovableDoSolfege.qml", text);
     const sums = [
         sha256(text) + "  MovableDoSolfege.qml",
         crypto.createHash("sha256").update(zip).digest("hex") + "  " + zipName,
