@@ -34,18 +34,18 @@ GUI の操作は自動化（Xvfb + xdotool）で行い、ダイアログのス�
 | 12 | 声部の扱い | OK | 2 声部のスコア（`test/fixtures/voices_tie.musicxml`）で「全声部」オン=8 個、オフ=5 個（上声部のみ） | `17-voices-on.png`, `18-voices-off.png` |
 | 13 | タイの省略 | OK | タイで結ばれた 2 小節目の G は 1 回だけ付与（8 個 = タイ後半を除いた数）。ただし「タイでつながれた 1 件を省略」というログ行は出なかった | `17-voices-on.png` |
 | 14 | 削除の単独実行 | OK | 「テキスト候補 101 件 / 一致 89 件 / 除外 12 件」「削除成功 89 件 / 対象 89 件」「所要 4 ms」 | `10-delete-console.png`, `11-after-delete.png` |
-| 15 | 階名以外を削除しない | 一部確認 | 除外 12 件は調名（`<font size="11">D-Dur / 二長調</font>` など）で、削除後も残った。`pizz.` / `cresc.` はフィクスチャに無く未確認 | `10-delete-console.png`, `11-after-delete.png` |
-| 16 | テンポ・強弱が残る | 未確認 | フィクスチャにテンポ・強弱を入れていない | — |
+| 15 | 階名以外を削除しない | OK | モード 1（階名らしいテキストだけ）で、`pizz.` / `cresc.` は残り階名だけが消えた。調名（`D-Dur / 二長調` など）も 12 件除外され残る | `22-delete-mode1.png` |
+| 16 | テンポ・強弱が残る | OK | モード 2（範囲内の譜表テキストをすべて）で `pizz.` / `cresc.` は消えるが、テンポ記号（♩=96）と強弱（`mf`）は残った | `23-delete-mode2.png` |
 | 17 | アンドゥが操作ごとに戻る | 相違あり | 編集履歴には「Plugin edit」1 件として出るが、実測では 付与 が 2 コマンド（階名と調名）に分かれる。削除→付与の順で実行後、Undo 1 回で削除が戻り（階名復活）、Undo 2 回で調名だけが消え、以降 Undo が無効なのに階名が残った | `12-undo-menu.png`, `13-undo1.png`, `14-undo2.png` |
 | 18 | 選択範囲が反映される | OK | 2〜3 小節を選択して実行 → 選択区間のみ処理（処理範囲 tick 1920〜3840 / 選択あり）、付与 4 件 | `19-selection.png`, `19-selection-console.png` |
-| 19 | 移調楽器 | OK | B♭ クラリネット（記譜 ♯2）で ロ短調（39%）と判定し、記譜どおりの階名を付与。コンサートピッチ切替との比較は未実施 | `20-clarinet.png` |
+| 19 | 移調楽器 | OK | B♭ クラリネットで、記譜表示では ロ短調（39%）、コンサートピッチ表示に切り替えると イ短調（45%）と、表示中の調に追随した | `20-clarinet.png`, `24-concert-pitch.png` |
 | 20 | 打楽器段 | OK | 打楽器段を含むスコアでエラーにならず 8 件付与（すべて `do`。意味のある階名にはならないため「和音には付けない」等での回避が必要） | `21-percussion.png` |
 
 ## Issue #1「優先確認項目」への回答
 
 | 項目 | 結果 |
 |---|---|
-| `note.tpc` の取得 | 未確認（異名同音の区別を突き合わせる検証をしていない） |
+| `note.tpc` の取得 | OK（F♯→`fi` / G♭→`se`、C♯→`di` / D♭→`ra` と異名同音が別名になった） |
 | `Cursor.keySignature` の値 | OK（調号 ♯2 / ♭1 / なし を区間判定に反映） |
 | `removeElement()` による譜表テキスト削除 | OK（89 件削除、4 ms） |
 | `c.add(t)` による調名配置 | OK（五線上部に `D-Dur / 二長調` 等を表示） |
@@ -61,6 +61,7 @@ GUI の操作は自動化（Xvfb + xdotool）で行い、ダイアログのス�
 | `test/fixtures/voices_tie.musicxml` | 2 声部・小節をまたぐタイ（#12 / #13） |
 | `test/fixtures/clarinet.musicxml` | B♭ クラリネット（記譜 ♯2）（#19） |
 | `test/fixtures/percussion.musicxml` | 打楽器段（#20） |
+| `test/fixtures/accidentals_text.musicxml` | 異名同音（F♯/G♭・C♯/D♭）と `pizz.` / `cresc.` / テンポ / 強弱（#15 / #16 / note.tpc） |
 
 ## 観測事項
 
