@@ -1,0 +1,86 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "リリースするタグ（例: v4.8）"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 回帰テスト
+        run: node --test
+
+      - name: dist を生成
+        run: node tools/build_dist.js
+
+      - name: dist の機械検証
+        run: node tools/verify_dist.js
+
+      - name: 冪等性（2 回ビルドして差分ゼロ）
+        run: |
+          cp -r dist /tmp/dist-first
+          node tools/build_dist.js
+          diff -r /tmp/dist-first dist
+
+      - name: タグと QML のバージョンが一致するか
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/^[[:space:]]*version:[[:space:]]*"\([^"]*\)".*/\1/p' MovableDoSolfege.qml | head -1)
+          if [ "v${VERSION}" != "${TAG}" ]; then
+            echo "タグ ${TAG} と MovableDoSolfege.qml の version ${VERSION} が一致しません" >&2
+            exit 1
+          fi
+          echo "version ${VERSION} / tag ${TAG} OK"
+
+      - name: リリースを作成（zip と SHA-256 を添付）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          ZIP=$(ls dist/*.zip)
+          VERSION="${TAG#v}"
+          NOTES=$(cat <<TXT
+          配布用の単一ファイル版です。開発版（分割構成）と同じ機能を持ちます。
+
+          ## 設置
+          1. このリリースの zip と SHA256SUMS をダウンロード
+          2. チェックサムを確認（Windows: \`Get-FileHash <zip> -Algorithm SHA256\` / macOS: \`shasum -a 256 <zip>\`）
+          3. zip を解凍し、\`MovableDoSolfege\` フォルダごとプラグインフォルダへ置く
+             - Windows: \`C:\\Users\\<ユーザー名>\\Documents\\MuseScore4\\Plugins\\\`
+             - macOS / Linux: \`~/Documents/MuseScore4/Plugins/\`
+          4. MuseScore を再起動し、プラグイン → プラグインの管理 で有効化 → 実行
+
+          ## 検証
+          - `node --test` / `node tools/verify_dist.js` を通過したビルドです
+          - 実機確認の記録: docs/acceptance-4.7.8-linux.md
+
+          ## チェックサム
+          \`\`\`
+          $(cat dist/SHA256SUMS)
+          \`\`\`
+          TXT
+          )
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${ZIP}" dist/SHA256SUMS
+          else
+            gh release create "${TAG}" "${ZIP}" dist/SHA256SUMS \
+              --title "MovableDoSolfege ${TAG}" --notes "${NOTES}"
+          fi
