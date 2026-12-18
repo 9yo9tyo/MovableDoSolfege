@@ -432,7 +432,9 @@ MuseScore {
                         "松下式（エチュード） do re mi fa so la ti"
                     ]
                     currentIndex: 0
-                    enabled: cbSystem.currentIndex !== 2
+                    // 松下式は変化音の書き方を自分で持つため、選べるのはアメリカ式のときだけ
+                    // （松下式では syncAccStyle() が松下式の値を設定する）
+                    enabled: cbSystem.currentIndex === 0
                 }
             }
             CheckBox {
@@ -739,7 +741,7 @@ MuseScore {
         var keyCount = 0;
         var voiceCount = cfg.allVoices ? 4 : 1;
 
-        curScore.startCmd();
+        curScore.startCmd("移動ド階名: 付与");
         try {
             forEachChord(range.startTick, range.endTick, range.startStaff, range.endStaff, voiceCount,
                 function (c, chord) {
@@ -1544,7 +1546,7 @@ MuseScore {
         var failed = 0;
         var firstError = "";
 
-        curScore.startCmd();
+        curScore.startCmd("移動ド階名: 削除");
         for (var i = 0; i < list.length; i++) {
             if (plugin.removeOne(list[i])) {
                 n++;
