@@ -111,10 +111,12 @@ function build() {
     // ③ TextMatchLib.buildXxx() の呼び出しを直接呼び出しへ
     out = out.replace(/TextMatchLib\.(buildSolfegeSet|buildRiskySingle)\(\)/g, "$1()");
 
-    // ④ lib 本文を MuseScore { 直後へ注入
+    // ④ lib 本文をルートオブジェクトの末尾へ注入する
+    //    先頭（MuseScore { の直後）に入れると、id: plugin より前に関数宣言が並び、
+    //    4.7.8 ではダイアログが出ないまま失敗する（#13 フェーズ3 で実測）。
+    //    関数宣言はオブジェクトの末尾（プロパティの後ろ）に置く。
     const body = libBody(srcLib);
-    const anchor = "MuseScore {\n";
-    if (out.indexOf(anchor) < 0) die("MuseScore { が見つかりません");
+    if (out.indexOf("MuseScore {") < 0) die("MuseScore { が見つかりません");
     const inject = [
         "    " + MARK_START,
         "    // 配布用の単一ファイル。lib/textmatch.js の内容をここへ結合している。",
@@ -123,7 +125,9 @@ function build() {
         "    " + MARK_END,
         "",
     ].join("\n");
-    out = out.replace(anchor, anchor + inject);
+    const closeAt = out.replace(/\s+$/, "").lastIndexOf("}");
+    if (closeAt < 0) die("ルートオブジェクトの閉じ括弧が見つかりません");
+    out = out.slice(0, closeAt) + inject + "}\n";
 
     // 整形: 連続する空行を 1 行にまとめる（削除跡の空行を残さない）
     out = out.replace(/\n{3,}/g, "\n\n");
@@ -164,6 +168,9 @@ function check(text) {
         problems.push("debugMode が false になっていない");
     }
     if (text.split(MARK_START).length !== 2) problems.push("注入開始マーカーが 1 つでない");
+    if (text.indexOf(MARK_START) < text.indexOf("id: plugin")) {
+        problems.push("注入ブロックが id: plugin より前にある（読み込みに失敗する）");
+    }
     if (text.split(MARK_END).length !== 2) problems.push("注入終了マーカーが 1 つでない");
     if (text.indexOf('import "lib/textmatch.js"') >= 0) problems.push("import 行が残っている");
 
