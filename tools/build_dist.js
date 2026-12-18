@@ -16,7 +16,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(process.env.MDS_ROOT || path.join(__dirname, ".."));
 const SRC_QML = path.join(ROOT, "MovableDoSolfege.qml");
 const SRC_LIB = path.join(ROOT, "lib", "textmatch.js");
 const DIST_DIR = path.join(ROOT, "dist");
@@ -40,7 +40,12 @@ function sha256(text) {
 
 function read(file) {
     if (!fs.existsSync(file)) die("入力が見つかりません: " + file);
-    return fs.readFileSync(file, "utf8");
+    let text = fs.readFileSync(file, "utf8");
+    // BOM を落とし、改行コードを LF に揃える。
+    // Windows の Git（core.autocrlf=true）では作業コピーが CRLF になるため、
+    // ここで正規化しないと下の import 行・ラッパー関数の一致判定が外れる。
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    return text.replace(/\r\n?/g, "\n");
 }
 
 // lib/textmatch.js から、見出しコメントと module.exports ブロックを落とした本文を取り出す。
@@ -94,7 +99,10 @@ function build() {
 
     // ① import 行を削除
     const importLine = 'import "lib/textmatch.js" as TextMatchLib\n';
-    if (out.indexOf(importLine) < 0) die("import 行が見つかりません");
+    if (out.indexOf(importLine) < 0) {
+        die("import 行が見つかりません（MovableDoSolfege.qml に " +
+            JSON.stringify(importLine.trim()) + " があるか確認してください）");
+    }
     out = out.replace(importLine, "");
 
     // ② 委譲ラッパー 3 本を削除
