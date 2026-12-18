@@ -48,6 +48,13 @@ test("CRLF のソース（Windows の作業コピー）でもビルドできる"
     assert.ok(!out.includes("TextMatchLib"))
 });
 
+test("注入ブロックは id: plugin より後ろにある（先頭注入は読み込み失敗する）", () => {
+    const out = build(makeTree("\n"));
+    const idAt = out.indexOf("id: plugin");
+    const markAt = out.indexOf("MDS-INJECT-START");
+    assert.ok(idAt >= 0 && markAt > idAt, "注入はルートオブジェクトの末尾に置く");
+});
+
 test("出力は入力の改行コードに依存しない（LF と CRLF が同一結果）", () => {
     const lf = build(makeTree("\n"));
     const crlf = build(makeTree("\r\n"));
