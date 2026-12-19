@@ -112,3 +112,12 @@ v1.6 を実行したが、MuseScore 本体ログ（`MuseScore_*.log`）に `MDS-
 - Qt 本来の `TextEdit` はクリップボード対応（`cut()/copy()/paste()`）を持つため、Ctrl+C が効かないのは Qt/QML の仕様ではなく MuseScore 側のフォーカス解決の問題 → [Qt 6 TextEdit ドキュメント](https://doc.qt.io/qt-6/qml-qtquick-textedit.html)
 
 **結論**: スクリーンショットによる記録は暫定対処ではなく、MuseScore 側の問題（#24673 / #34266）が解決されるまでの間、この環境での正規の記録方法。
+
+## 統合版（dist）の初回実機検証 — 2026-12-20 / Windows
+
+配布用の単一 QML（`MovableDoSolfege_v4.8.1.zip`、`MovableDoSolfege.qml` 1 ファイル）を、MuseScore Studio 4.7.8（Windows）に置いて実行した記録。
+
+- 設置: `Plugins/MovableDoSolfege/MovableDoSolfege.qml`（1 ファイル）
+- 結果: 一覧に「バージョン: 4.8.1」で表示・有効化 OK、ダイアログ表示 OK、付与 OK（3 区間 D-Dur 88% / F-Dur 53% / a-Moll 86%、46 階名＋調名 3 件）、削除 OK（`候補 101 / 一致 89 / 除外 12`、保存後の `.mscz` で階名 0 件）、Undo OK（`『移動ド階名: 付与』を元に戻す`）、表示崩れなし
+- 詳細とスクリーンショットの対応: [acceptance-4.7.8-windows.md](acceptance-4.7.8-windows.md)
+- 注意: 設置した直後の「削除が効かない」不具合（v4.8）は `lib/textmatch.js` の引数不足が原因で、v4.8.1 で修正済み。配布版では委譲ラッパーを削除するため、`set` を省略した呼び出しが例外になっていた
