@@ -13,7 +13,7 @@
 
 | 項目 | 値 |
 |---|---|
-| OS | Windows 10.0.26300 |
+| OS | Windows 10.0.26300|
 | MuseScore | MuseScore Studio 4.7.8（`C:\Program Files\MuseScore 4\bin\MuseScore4.exe`） |
 | プラグインフォルダ | `C:\Users\<ユーザー名>\OneDrive\ドキュメント\MuseScore4\Plugins`（Documents は OneDrive へリダイレクト） |
 
