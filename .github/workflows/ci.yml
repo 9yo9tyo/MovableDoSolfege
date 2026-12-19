@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-and-dist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 回帰テスト（分割構成）
+        run: node --test
+
+      - name: dist を生成
+        run: node tools/build_dist.js
+
+      - name: dist の機械検証（回帰テスト＋等価性＋静的性質）
+        run: node tools/verify_dist.js
+
+      - name: 冪等性（同じ入力から 2 回ビルドして差分ゼロ）
+        run: |
+          cp -r dist /tmp/dist-first
+          node tools/build_dist.js
+          diff -r /tmp/dist-first dist

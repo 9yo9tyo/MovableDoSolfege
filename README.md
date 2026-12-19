@@ -8,16 +8,49 @@
 
 ## 1. 設置と起動
 
-1. `MovableDoSolfege.qml` をプラグインフォルダへ配置する（**環境設定 → フォルダ** で確認・変更できる）。
-   - ファイル直置きではなく、「MovableDoSolfege」フォルダ等を作成してその中に配置すること
+### 配布版（推奨・単一ファイル）
 
-| OS | 既定の場所 |
-|---|---|
-| Windows | `C:\Users\<ユーザー名>\Documents\MuseScore4\Plugins\` |
-| macOS / Linux | `~/Documents/MuseScore4/Plugins/` |
+1. **Releases** から `MovableDoSolfege_v<version>.zip` と `SHA256SUMS` をダウンロードする
+2. チェックサムを確認する
 
-2. MuseScore を再起動し、**プラグイン → プラグインの管理** で有効化する。
-3. **プラグイン → MovableDoSolfege** で実行する。ショートカットは「プラグインの管理」から割り当てる。
+   ```powershell
+   # Windows
+   Get-FileHash .\MovableDoSolfege_v4.8.zip -Algorithm SHA256
+   Get-Content .\SHA256SUMS
+   ```
+
+   ```bash
+   # macOS / Linux
+   shasum -a 256 MovableDoSolfege_v4.8.zip
+   cat SHA256SUMS
+   ```
+
+3. zip を解凍し、**`MovableDoSolfege` フォルダごと**プラグインフォルダへ置く
+   （解凍後は `MovableDoSolfege\MovableDoSolfege.qml` の 1 ファイルだけになる）
+
+   | OS | プラグインフォルダ（環境設定 → フォルダ で確認・変更できる） |
+   |---|---|
+   | Windows | `C:\Users\<ユーザー名>\Documents\MuseScore4\Plugins\` |
+   | macOS / Linux | `~/Documents/MuseScore4/Plugins/` |
+
+4. MuseScore を再起動し、**プラグイン → プラグインの管理** で有効化する
+5. **プラグイン → MovableDoSolfege** で実行する。ショートカットは「プラグインの管理」から割り当てる
+
+### 開発版（リポジトリから直接）
+
+`MovableDoSolfege.qml` と `lib/textmatch.js` を**同じフォルダ構成のまま**プラグインフォルダへ置く（`lib/` を消すと読み込みに失敗する）。ビルドは不要。
+
+### ⚠️ 配布版と開発版を混在させない
+
+どちらも同じ `menuPath`（`Plugins.移動ド階名`）で登録されるため、同じプラグインフォルダに両方を置くと**プラグインが二重に出る／片方が読み込まれない**ことがある。切り替えるときは、使わない側のフォルダを別の場所へ退避してから MuseScore を再起動する。
+
+### 配布物の作り方（リリース担当）
+
+```bash
+node --test && node tools/build_dist.js && node tools/verify_dist.js
+```
+
+`v<version>` のタグを push すると GitHub Actions が同じ検証を回し、Release に zip と `SHA256SUMS` を添付する（`.github/workflows/release.yml`）。詳細は `tools/README.md`。
 
 ## 2. 処理の流れ
 
