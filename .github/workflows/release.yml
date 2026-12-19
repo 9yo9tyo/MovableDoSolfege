@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "リリースするタグ（例: v4.8）"
+        description: "リリースするタグ（例: v4.8.1）"
         required: true
 
 permissions:
