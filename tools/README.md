@@ -28,10 +28,10 @@ node --test && node tools/build_dist.js && node tools/verify_dist.js
 git tag v4.8          # MovableDoSolfege.qml の version と一致させる
 git push origin v4.8
 gh release create v4.8 dist/MovableDoSolfege_v4.8.zip dist/SHA256SUMS \
-  --title "MovableDoSolfege v4.8" --notes-file <(sed -n '1,40p' README.md)
+  --title "MovableDoSolfege v4.8" --notes-file release_notes.md
 ```
 
-タグを push したくない場合は `gh release create` だけでもよい（タグは自動で作られる）。zip と `SHA256SUMS` の両方を添付する。
+Release の本文は `.github/workflows/release.yml` の NOTES と同じ文面を使う（`release_notes.md` に書き出し、チェックサムだけ実際の値に差し替える）。タグを push したくない場合は `gh release create` だけでもよい（タグは自動で作られる）。zip と `SHA256SUMS` の両方を添付する。
 
 ---
 
