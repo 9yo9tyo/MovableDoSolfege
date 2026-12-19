@@ -1,3 +1,40 @@
+# tools — 開発用スクリプト
+
+| ファイル | 用途 |
+|---|---|
+| `build_dist.js` | 配布用の単一 QML（`dist/`）を生成する（#13 フェーズ1） |
+| `verify_dist.js` | dist の機械検証。同じ回帰テストと分割版との等価性を確認する（#13 フェーズ2） |
+| `probe_api.qml` | MuseScore 実機での API 動作確認プローブ（配布物には含めない） |
+
+## 配布用単一ファイルのビルド
+
+```bash
+node --test                 # 回帰テスト（textmatch / build_dist）
+node tools/build_dist.js    # dist/MovableDoSolfege.qml, zip, SHA256SUMS を生成
+node tools/verify_dist.js   # dist の検証（テスト＋等価性＋静的性質）
+```
+
+- 生成物 `dist/` はコミットしない（`.gitignore` 済み）。Release には zip と `SHA256SUMS` を添付する
+- 同じ入力から 2 回ビルドすると差分ゼロになる（zip のタイムスタンプ固定）
+- **改行コードは問わない**: 入力の BOM と CRLF はビルド時に LF へ正規化する。Windows の作業コピー（`core.autocrlf=true`）でもそのまま実行できる（`tests/build_dist.test.js` で固定）
+- ソースは `MovableDoSolfege.qml` と `lib/textmatch.js`。編集はこちらに対して行い、dist は再生成する
+
+### リリース（手動・Actions を使わない場合）
+
+GitHub Actions が使えない／止まっている環境でも、同じ検証を通したうえで手元からリリースできる。
+
+```bash
+node --test && node tools/build_dist.js && node tools/verify_dist.js
+git tag v4.8          # MovableDoSolfege.qml の version と一致させる
+git push origin v4.8
+gh release create v4.8 dist/MovableDoSolfege_v4.8.zip dist/SHA256SUMS \
+  --title "MovableDoSolfege v4.8" --notes-file <(sed -n '1,40p' README.md)
+```
+
+タグを push したくない場合は `gh release create` だけでもよい（タグは自動で作られる）。zip と `SHA256SUMS` の両方を添付する。
+
+---
+
 # probe_api.qml — API 動作確認プローブ（#1）手順書
 
 MuseScore 実機で未確認 API の動作を一括確認するテスト専用プラグインです。配布物には含めません。
