@@ -3,7 +3,7 @@
 `tools/build_dist.js` が生成する単一 QML（配布版）を、Windows 実機の MuseScore Studio 4.7.8 で実行した記録です。Issue #13 フェーズ3 の確定確認にあたります。
 
 - 実施日: 2026-12-20 00:00〜00:13（JST）
-- 実施: エージェント（Spark）が `de device` で 対象の PC を遠隔操作して代行。操作は人間の指示による
+- 実施: エージェント（Spark）が `de device` で対象の PC を遠隔操作して代行。操作は人間の指示による
 - 使用した配布物: `MovableDoSolfege_v4.8.1.zip`（SHA-256 `0a728caad49023778a8bb28ad2ff288f324a0b5dde5d87add3baab817306f45c`）
 - 配置したファイル: `Plugins/MovableDoSolfege/MovableDoSolfege.qml`（展開後の SHA-256 `3d088cd991060ca11e7365efdd608c272ddb938f329c1d1ec08d0050a814ff9b`）
 - 検証スコア: `test/fixtures/check_score.musicxml` を `.mscz` に変換したもの（2 段・8 小節、調号 なし → ♯1 → ♭1）
@@ -13,7 +13,7 @@
 
 | 項目 | 値 |
 |---|---|
-| OS | Windows 10.0.26300|
+| OS | Windows 10.0.26300 |
 | MuseScore | MuseScore Studio 4.7.8（`C:\Program Files\MuseScore 4\bin\MuseScore4.exe`） |
 | プラグインフォルダ | `C:\Users\<ユーザー名>\OneDrive\ドキュメント\MuseScore4\Plugins`（Documents は OneDrive へリダイレクト） |
 
