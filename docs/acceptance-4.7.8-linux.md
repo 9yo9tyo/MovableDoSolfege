@@ -1,6 +1,6 @@
-# MuseScore 実機受け入れ確認（README 10.2）— MuseScore Studio 4.7.8 / Linux
+# MuseScore 実機受け入れ確認（development.md 5.2）— MuseScore Studio 4.7.8 / Linux
 
-`README.md` の 10.2（共通の確認項目）を、画面のある MuseScore Studio 4.7.8 上で実行した記録です。
+`docs/development.md` の 5.2（共通の確認項目）を、画面のある MuseScore Studio 4.7.8 上で実行した記録です。
 GUI の操作は自動化（Xvfb + xdotool）で行い、ダイアログのスクリーンショットとコンソール出力を採取しました。
 
 ## 環境
@@ -16,7 +16,7 @@ GUI の操作は自動化（Xvfb + xdotool）で行い、ダイアログのス�
 
 スクリーンショットはリポジトリには置かず、Issue #1 のコメントに添付する（下表の「証跡」列はそのファイル名）。
 
-## 結果（README 10.2）
+## 結果（development.md 5.2）
 
 | # | 項目 | 判定 | 確認内容 | 証跡 |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ GUI の操作は自動化（Xvfb + xdotool）で行い、ダイアログのス�
 | 14 | 削除の単独実行 | OK | 「テキスト候補 101 件 / 一致 89 件 / 除外 12 件」「削除成功 89 件 / 対象 89 件」「所要 4 ms」 | `10-delete-console.png`, `11-after-delete.png` |
 | 15 | 階名以外を削除しない | OK | モード 1（階名らしいテキストだけ）で、`pizz.` / `cresc.` は残り階名だけが消えた。調名（`D-Dur / 二長調` など）も 12 件除外され残る | `22-delete-mode1.png` |
 | 16 | テンポ・強弱が残る | OK | モード 2（範囲内の譜表テキストをすべて）で `pizz.` / `cresc.` は消えるが、テンポ記号（♩=96）と強弱（`mf`）は残った | `23-delete-mode2.png` |
-| 17 | アンドゥが操作ごとに戻る | 一部 OK（既知の制限） | 付与だけなら Undo 1 回で階名・調名とも戻る（確認済み）。削除 → 付与 → Undo（削除を戻す）→ Undo の順では、2 回目で調名だけが消え、階名が残ったまま Undo が使えなくなる。`removeElement()` で消した要素を undo が復元すると、以前のコマンドが保持していた要素参照と一致しなくなるためで、README 9 章に既知の制限として記載した。コマンド名は `移動ド階名: 付与` / `移動ド階名: 削除` に変更 | `12-undo-menu.png`, `13-undo1.png`, `14-undo2.png`, `27-undo-command-name.png` |
+| 17 | アンドゥが操作ごとに戻る | 一部 OK（既知の制限） | 付与だけなら Undo 1 回で階名・調名とも戻る（確認済み）。削除 → 付与 → Undo（削除を戻す）→ Undo の順では、2 回目で調名だけが消え、階名が残ったまま Undo が使えなくなる。`removeElement()` で消した要素を undo が復元すると、以前のコマンドが保持していた要素参照と一致しなくなるためで、README の「既知の制限」に記載した。コマンド名は `移動ド階名: 付与` / `移動ド階名: 削除` に変更 | `12-undo-menu.png`, `13-undo1.png`, `14-undo2.png`, `27-undo-command-name.png` |
 | 18 | 選択範囲が反映される | OK | 2〜3 小節を選択して実行 → 選択区間のみ処理（処理範囲 tick 1920〜3840 / 選択あり）、付与 4 件 | `19-selection.png`, `19-selection-console.png` |
 | 19 | 移調楽器 | OK | B♭ クラリネットで、記譜表示では ロ短調（39%）、コンサートピッチ表示に切り替えると イ短調（45%）と、表示中の調に追随した | `20-clarinet.png`, `24-concert-pitch.png` |
 | 20 | 打楽器段 | OK | 打楽器段を含むスコアでエラーにならず 8 件付与（すべて `do`。意味のある階名にはならないため「和音には付けない」等での回避が必要） | `21-percussion.png` |
@@ -69,7 +69,7 @@ GUI の操作は自動化（Xvfb + xdotool）で行い、ダイアログのス�
   `WARN InteractiveUriRegister::meta | URI musescore://extensions/... is not registered` と
   `WARN ExtensionViewerDialog does not have a property called action` が出るが、動作に影響は見られない。
 - プラグインの `console.log` は MuseScore 本体のログには出ず、ダイアログ内のコンソール欄にのみ出る。
-  README 10.1 が指す「プラグインクリエイター」は 4.x には無い。
+  `development.md` 5.1 が指す「プラグインクリエイター」は 4.x には無い。
 - スコアを閉じて開き直した直後にプラグインを再実行したところ、`mscore4portable` が
   セグメンテーションフォルトで終了した（1 回のみ、再現条件は未確定）。
 - 以上の結果は画面のある MuseScore Studio 4.7.8（Linux）でのもので、Windows / macOS は未実施。
