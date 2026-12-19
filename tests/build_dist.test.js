@@ -60,3 +60,27 @@ test("出力は入力の改行コードに依存しない（LF と CRLF が同�
     const crlf = build(makeTree("\r\n"));
     assert.strictEqual(crlf, lf);
 });
+
+// 配布版の削除が効くこと（#13 回帰）。
+// dist では委譲ラッパーを消すため、呼び出し側は set を渡さない 1 引数になる。
+// 注入した判定関数が 1 引数で動かないと、「階名らしいテキスト」の削除が
+// 例外で止まり、何も消えない（v4.8 で発生）。
+test("注入した判定関数は 1 引数呼び出しでも動く", () => {
+    const out = build(makeTree("\n"));
+    const start = out.indexOf("//=== MDS-INJECT-START");
+    const end = out.indexOf("//=== MDS-INJECT-END");
+    assert.ok(start >= 0 && end > start, "注入ブロックがある");
+
+    const body = out.slice(start, end);
+    const fn = new Function(body + "\nreturn { buildSolfegeSet, isSolfegeWord, isSolfegeText, stripMarkup };");
+    const lib = fn();
+
+    // 呼び出し側（MovableDoSolfege.qml からラッパーを除いたもの）と同じ形
+    assert.strictEqual(lib.isSolfegeText("do"), true);
+    assert.strictEqual(lib.isSolfegeText(" 嬰ヘ "), true);
+    assert.strictEqual(lib.isSolfegeText("ハ・ホ・ト"), true);
+    assert.strictEqual(lib.isSolfegeText("pizz."), false);
+    assert.strictEqual(lib.isSolfegeWord("変ロ"), true);
+    assert.strictEqual(lib.stripMarkup('<font size="8"/>do'), "do");
+    assert.strictEqual(lib.isSolfegeText(lib.stripMarkup('<font size="8"/>do')), true);
+});
