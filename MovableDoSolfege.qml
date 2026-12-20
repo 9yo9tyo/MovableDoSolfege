@@ -1621,44 +1621,19 @@ MuseScore {
         return Math.round((tick / plugin.ticksPerBeat) * 100) / 100;
     }
 
-    // TPC → 日本式の音名（例: 22 → 嬰ト）
+    // TPC → 日本式の音名（例: 22 → 嬰ト）。定義は lib/textmatch.js（#39）
     function jpNameOf(tpc) {
-        var f = tpc - plugin.tpcBaseNote;
-        var li = (((f * 4) % 7) + 7) % 7;
-        var acc = (f - plugin.degreeFifths[li]) / 7;
-        var pre = "";
-        if (acc === 1) pre = "嬰";
-        else if (acc === -1) pre = "変";
-        else if (acc === 2) pre = "重嬰";
-        else if (acc === -2) pre = "重変";
-        return pre + plugin.syllables.japanese[li];
+        return TextMatchLib.jpNameOf(tpc);
     }
 
-    // TPC → ドイツ語の音名（調名バナー用。H 系。例: 22 → Gis）
+    // TPC → ドイツ語の音名（H 系。例: 22 → Gis）。定義は lib/textmatch.js（#39）
     function germanNameOf(tpc) {
-        var letters = ["C", "D", "E", "F", "G", "A", "H"];
-        var f = tpc - plugin.tpcBaseNote;
-        var li = (((f * 4) % 7) + 7) % 7;
-        var acc = (f - plugin.degreeFifths[li]) / 7;
-        var letter = letters[li];
-        var suf = "";
-        if (acc > 0) {
-            suf = (acc === 1) ? "is" : "isis";
-        } else if (acc < 0) {
-            suf = (acc === -1) ? "es" : "eses";
-            // ドイツ語の慣用: E♭→Es / A♭→As（Ees / Aes にしない）
-            if (acc === -1 && (letter === "E" || letter === "A")) suf = "s";
-            // H♭ はドイツ語で「B」（B natural は H）
-            if (acc === -1 && letter === "H") { letter = "B"; suf = ""; }
-        }
-        return letter + suf;
+        return TextMatchLib.germanNameOf(tpc);
     }
 
-    // ドイツ語の調名（例: G-Dur / g-Moll）
+    // ドイツ語の調名（例: G-Dur / g-Moll）。定義は lib/textmatch.js（#39）
     function germanKeyName(tpc, keyMode) {
-        var n = germanNameOf(tpc);
-        if (keyMode === "major") return n + "-Dur";
-        return n.toLowerCase() + "-Moll";
+        return TextMatchLib.germanKeyName(tpc, keyMode);
     }
 
     // 五線上部に書く調名。ドイツ語表記 / 日本式表記
@@ -1672,9 +1647,9 @@ MuseScore {
              + " / " + keyName(dec.tonicTpc, isMinor ? "minor" : "major");
     }
 
-    // 調名（例: 変イ短調）
+    // 調名（例: 変イ短調）。定義は lib/textmatch.js（#39）
     function keyName(tpc, keyMode) {
-        return jpNameOf(tpc) + (keyMode === "major" ? "長調" : "短調");
+        return TextMatchLib.keyName(tpc, keyMode);
     }
 
     function bassPcOf(noteList) {
@@ -1857,27 +1832,14 @@ MuseScore {
     //  - 自動判定: 調号 -7〜+7 の長調、その関係短調（+3）、ラ基準（長調の主音を短調として読む）
     //  - 手動指定: 選べる主音 15 通り
     function keyBannerTexts() {
-        var set = {};
-        var i;
-        var t;
-        for (i = -7; i <= 7; i++) {
-            t = plugin.tpcBaseNote + i;
-            set[germanKeyName(t, "major") + " / " + keyName(t, "major")] = 1;
-            set[germanKeyName(t, "minor") + " / " + keyName(t, "minor")] = 1;
-            set[germanKeyName(t + 3, "minor") + " / " + keyName(t + 3, "minor")] = 1;
-        }
-        for (i = 0; i < plugin.tonicTpc.length; i++) {
-            t = plugin.tonicTpc[i];
-            set[germanNameOf(t) + " / 主音 " + jpNameOf(t)] = 1;
-        }
-        return set;
+        return TextMatchLib.keyBannerTexts();
     }
 
     // 照合は本文そのままで行う（前後の空白を落とさない）。プラグインが書くバナーに
     // 前後の空白は無いので、trim すると「同じ本文＋空白」の利用者テキストまで
     // 一致してしまう（#36）。
     function isKeyBannerText(txt) {
-        return plugin.keyBannerTexts()[txt] === 1;
+        return TextMatchLib.isKeyBannerText(txt);
     }
 
     function removeKeyBannersAt(c) {
