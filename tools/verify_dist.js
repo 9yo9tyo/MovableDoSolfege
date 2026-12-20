@@ -137,20 +137,27 @@ if (/selectRange\s*\([^)]*endTick\s*\+\s*1/.test(bodyOf(dist, "collectTextsInRan
     fail("予備経路（collectTextsInRange）の selectRange が終端を 1 tick 広げています");
 }
 
-// 5) 調名バナーの削除条件（#26 / #32）
+// 5) 調名バナーの削除条件（#26 / #32 / #34）
 // 手動モードのバナーは「<ドイツ語名> / 主音 <日本語名>」で長短を含まないため、
 // 「長調・短調・-Dur・-Moll」だけを消す条件では再実行時に重なる（#26）。
-// ただし判定を部分一致にすると、同じ位置にある利用者の譜表テキストを巻き込む（#32）。
-// 生成しうる文字列との一致に閉じていることを静的に確かめる。
+// 判定を部分一致や形の一致にすると、同じ位置にある利用者の譜表テキストを巻き込む（#32 / #34）。
+// 生成しうる文字列の集合との完全一致に閉じていることを静的に確かめる。
 const bannerText = bodyOf(dist, "isKeyBannerText");
-if (/indexOf\(/.test(bannerText)) {
-    fail("isKeyBannerText が部分一致で判定しています（利用者のテキストを巻き込みます）");
+if (/indexOf\(|\.test\(/.test(bannerText)) {
+    fail("isKeyBannerText が部分一致・形の一致で判定しています（利用者のテキストを巻き込みます）");
 }
-if (!/germanNameOf\([^)]*\)\s*\+\s*" \/ 主音 "\s*\+\s*jpNameOf\(/.test(bannerText)) {
-    fail("isKeyBannerText が手動バナーの生成文字列と完全一致で比べていません");
+if (!/keyBannerTexts\(\)/.test(bannerText)) {
+    fail("isKeyBannerText が生成集合（keyBannerTexts）との一致で判定していません");
 }
-if (!/\(Dur\|Moll\)/.test(bannerText)) {
-    fail("isKeyBannerText が自動バナーの形（-Dur / -Moll）に限定していません");
+const bannerSet = bodyOf(dist, "keyBannerTexts");
+if (!/germanNameOf\([^)]*\)\s*\+\s*" \/ 主音 "\s*\+\s*jpNameOf\(/.test(bannerSet)) {
+    fail("keyBannerTexts に手動指定のバナーが入っていません");
+}
+if (!/germanKeyName\([^)]*"major"\)/.test(bannerSet)) {
+    fail("keyBannerTexts に自動判定（長調）のバナーが入っていません");
+}
+if (!/germanKeyName\([^)]*"minor"\)/.test(bannerSet)) {
+    fail("keyBannerTexts に自動判定（短調）のバナーが入っていません");
 }
 if (!/isKeyBannerText\(/.test(bodyOf(dist, "removeKeyBannersAt"))) {
     fail("removeKeyBannersAt が isKeyBannerText を使っていません（削除条件が分散しています）");
