@@ -99,7 +99,7 @@ macOS / Linux はコピー先を `~/Documents/MuseScore4/Plugins/MovableDoSolfeg
 
 - プラグインの管理の一覧に出る `MovableDoSolfege` の version
 - プラグイン → 移動ド階名 が開くか
-- ファイル側は次の 1 行で確認できる（`4.8.1` が最新）
+- ファイル側は次の 1 行で確認できる（`4.8.2` が最新）
 
   ```bash
   grep -m1 'version:' MovableDoSolfege.qml
