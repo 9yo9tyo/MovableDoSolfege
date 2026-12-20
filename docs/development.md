@@ -83,7 +83,8 @@ TPC を使うため異名同音を区別できる。ハ長調の変イ（6 度�
 MuseScore 4.7 では `selection.selectRange()` が `true` を返しても `selection.elements` が空になる場合がある（実測）。そのため範囲選択経由では階名を拾えず、削除が一切走らない。セグメント走査は `segment.annotations` から直接取得するため、この影響を受けない。
 
 - 主経路: 段 × 声部（0〜3）でカーソルを進め、`segment.annotations` と `c.element` の子要素（音符・休符に付いたテキスト）を拾う
-- 予備経路: 主経路が 0 件のときだけ `selectRange` を試す
+- 走査範囲は `c.tick < endTick`（`endTick` は排他）。MuseScore 4.7 の `Selection` は「選択の後ろの最初のセグメント」を `endSegment` に持ち（本体 `src/engraving/dom/select.cpp` の `_endSegment is the first segment after the selection`）、v1 API の `selectRange` も `endTick` を excluded と定義している。付与経路（`forEachChord`）と同じ境界にそろえる
+- 予備経路: 主経路が 0 件のときだけ `selectRange(startTick, endTick, ...)` を試す
 - 重複排除: 要素の実体で判定する。段や声部の重なりで同じ要素が複数回返っても 1 回だけ削除する
 
 ### 3.1 文字列の照合
@@ -160,7 +161,7 @@ MuseScore Studio 4.7.8（Linux）では実施済みで、結果は [acceptance-4
 | 13 | タイの省略 | 小節 4 で実行 | 「タイでつながれた 1 件を省略」と出て、後続音に付かない | `isTied()`（`note.tieBack`） |
 | 14 | 削除の単独実行 | 「削除を実行」を押す | 削除件数・候補数・除外数・所要時間が表示され、スコアから階名が消える | `collectTextsBySegment()` / `removeElements()` |
 | 15 | 階名以外を削除しない | 小節 1–2 を対象に削除 | `pizz.` と `cresc.` が残る | `isSolfegeText()`、`solfegeSet` |
-| 16 | テンポ・強弱が残る | 「範囲内のテキストをすべて」で実行 | テンポ記号と強弱記号は残る（譜表テキストは消える） | 対象を `STAFF_TEXT` / `SYSTEM_TEXT` に限定している箇所 |
+| 16 | テンポ・強弱が残る | 「範囲内の譜表・システムテキストをすべて」で実行 | テンポ記号と強弱記号は残る（譜表テキスト・システムテキストは消える） | 対象を `STAFF_TEXT` / `SYSTEM_TEXT` に限定している箇所 |
 | 17 | アンドゥが操作ごとに戻る | 削除 → 付与のあと `Ctrl+Z` を 2 回 | 1 回目で付与、2 回目で削除が戻る | `startCmd()` / `endCmd()` の範囲 |
 | 18 | 選択範囲が反映される | 小節 3–4 のみを選択して実行 | その範囲のみ処理される | `probe.rewind(1)` / `rewind(2)` |
 | 19 | 移調楽器 | B♭ クラリネットのパートで実行 | 表示中の調に応じた階名になる（コンサートピッチ切り替えで結果が変わる） | 仕様どおりか確認 |

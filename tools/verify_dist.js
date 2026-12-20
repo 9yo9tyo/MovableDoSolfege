@@ -102,6 +102,41 @@ if (/TextMatchLib/.test(dist)) fail("dist に TextMatchLib が残っています
 if (/module\.exports/.test(dist)) fail("dist に module.exports が混入しています");
 if (!/readonly property bool debugMode:\s*false/.test(dist)) fail("dist の debugMode が false ではありません");
 
+// 4) 削除経路の走査境界（#24）
+// 選択範囲の endTick は排他（選択の後ろの最初のセグメントが endSegment）。
+// 削除経路が付与経路と同じ「c.tick < endTick」で走査していること、
+// 終端を 1 tick 広げていないことを静的に確かめる。
+// QML の関数は node テストから直接呼べないため、ソースの性質として固定する。
+function bodyOf(src, name) {
+    const at = src.indexOf("function " + name + "(");
+    if (at < 0) fail("関数 " + name + " が見つかりません");
+    const open = src.indexOf("{", at);
+    if (open < 0) fail("関数 " + name + " の本体が見つかりません");
+    let depth = 0;
+    for (let i = open; i < src.length; i++) {
+        if (src[i] === "{") depth++;
+        else if (src[i] === "}") {
+            depth--;
+            if (depth === 0) return src.slice(open, i + 1);
+        }
+    }
+    fail("関数 " + name + " の本体を読み取れません");
+}
+
+const BOUNDARY = /while\s*\(\s*c\.segment\s*&&\s*c\.tick\s*<\s*endTick\s*\)/;
+if (!BOUNDARY.test(bodyOf(dist, "forEachChord"))) {
+    fail("付与経路（forEachChord）の走査境界が c.tick < endTick ではありません");
+}
+if (!BOUNDARY.test(bodyOf(dist, "collectTextsBySegment"))) {
+    fail("削除経路（collectTextsBySegment）の走査境界が c.tick < endTick ではありません");
+}
+if (/c\.tick\s*<=\s*endTick/.test(dist)) {
+    fail("endTick を包括で見る走査（c.tick <= endTick）が残っています");
+}
+if (/selectRange\s*\([^)]*endTick\s*\+\s*1/.test(bodyOf(dist, "collectTextsInRange"))) {
+    fail("予備経路（collectTextsInRange）の selectRange が終端を 1 tick 広げています");
+}
+
 fs.rmSync(tmpDir, { recursive: true, force: true });
 console.log("verify_dist: 等価性チェック 合格（" + corpus.length + " 件）");
 console.log("verify_dist: すべて合格");
