@@ -30,7 +30,7 @@
 //
 // 既存テキストの削除
 //   1: 階名らしいテキストだけ削除（UI の既定。1 文字音名は対象外）
-//   2: 範囲内の譜表テキストをすべて削除
+//   2: 範囲内の譜表・システムテキストをすべて削除
 //   3: 音名テキストも削除（明示。1 文字音名を含む。それ以外は対象外）
 //   削除は「削除を実行」で単独に行い、付与とはコマンドを分ける（上記）。
 //
@@ -492,7 +492,7 @@ MuseScore {
                     width: 280
                     model: [
                         "階名らしいテキストだけ",
-                        "範囲内の譜表テキストをすべて",
+                        "範囲内の譜表・システムテキストをすべて",
                         "音名も削除（明示）"
                     ]
                     currentIndex: 0
@@ -1348,14 +1348,14 @@ MuseScore {
     //=========================================================  小道具
     //=======================================================  既存テキストの削除
     // 予備経路: 範囲を選択し、selection.elements から譜表テキストとシステムテキストを集める
-    // （removeMode: 1=階名らしいものだけ, 2=範囲内の譜表テキストすべて, 3=音名も削除（明示））
+    // （removeMode: 1=階名らしいものだけ, 2=範囲内の譜表・システムテキストすべて, 3=音名も削除（明示））
     // selectRange が要素を返さない場合があるため、主経路は collectTextsBySegment。
     function collectTextsInRange(startTick, endTick, startStaff, endStaff, removeMode) {
         var out = [];
         var sel = curScore.selection;
         var ok = false;
         try {
-            ok = sel.selectRange(startTick, endTick + 1, startStaff, endStaff + 1);
+            ok = sel.selectRange(startTick, endTick, startStaff, endStaff + 1);
         } catch (e) {
             ok = false;
         }
@@ -1393,8 +1393,9 @@ MuseScore {
                 c.voice = voice;
                 c.rewindToTick(startTick);
 
-                // endTick は「選択末尾のセグメントの tick」を指すことがあるため包括で見る
-                while (c.segment && c.tick <= endTick) {
+                // endTick は排他（選択の後ろの最初のセグメントが endSegment）。
+                // 付与経路（forEachChord）と同じく、endTick のセグメントは含めない。
+                while (c.segment && c.tick < endTick) {
                     scanned++;
                     collectAtSegment(c, removeMode, out);
                     c.next();
@@ -1661,7 +1662,11 @@ MuseScore {
     }
 
     // 五線上部に書く調名。ドイツ語表記 / 日本式表記
+    // 主音を手動指定した場合は長短が決まらないため、調名にせず「主音 ○」と書く。
     function keyBannerOf(dec) {
+        if (dec.mode === "manual") {
+            return germanNameOf(dec.tonicTpc) + " / " + dec.label;
+        }
         var isMinor = (dec.mode === "minor");
         return germanKeyName(dec.tonicTpc, isMinor ? "minor" : "major")
              + " / " + keyName(dec.tonicTpc, isMinor ? "minor" : "major");
