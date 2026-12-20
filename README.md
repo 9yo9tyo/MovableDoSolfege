@@ -2,7 +2,7 @@
 
 調号を基準に移動ドの階名を算出し、音符の上下へ譜表テキストとして書き込む MuseScore Studio 4.x 用プラグイン。階名はアメリカ式・松下式・日本式の 3 方式。長短調は自動判定し、既存の階名を削除してから付け直せる。
 
-- バージョン: 4.8.1
+- バージョン: 4.8.2
 - ファイル: `MovableDoSolfege.qml`（配布版はこの 1 ファイルだけ）
 - 対象: MuseScore Studio 4.x（4.0 以降。4.7.8 で確認）
 - ライセンス: GPL-3.0（MuseScore 本体と同一）
@@ -14,17 +14,17 @@
 
    ```powershell
    # Windows（PowerShell）
-   Get-FileHash .\MovableDoSolfege_v4.8.1.zip -Algorithm SHA256
+   Get-FileHash .\MovableDoSolfege_v4.8.2.zip -Algorithm SHA256
    Get-Content .\SHA256SUMS
    ```
 
    ```bash
    # macOS / Linux
-   shasum -a 256 MovableDoSolfege_v4.8.1.zip
+   shasum -a 256 MovableDoSolfege_v4.8.2.zip
    cat SHA256SUMS
    ```
 
-   表示されたハッシュが `SHA256SUMS` の `MovableDoSolfege_v4.8.1.zip` の行と一致すればよい。
+   表示されたハッシュが `SHA256SUMS` の `MovableDoSolfege_v4.8.2.zip` の行と一致すればよい。
 
 3. zip を解凍し、**`MovableDoSolfege` フォルダごと**プラグインフォルダへ置く（解凍すると `MovableDoSolfege\MovableDoSolfege.qml` の 1 ファイルになる）
 
@@ -34,7 +34,7 @@
    | macOS / Linux | `~/Documents/MuseScore4/Plugins/` |
 
 4. MuseScore を起動する（起動中なら再起動する。プラグインの一覧は起動時に読み込まれる）
-5. **プラグイン → プラグインの管理** を開き、`MovableDoSolfege`（version 4.8.1）を有効化する
+5. **プラグイン → プラグインの管理** を開き、`MovableDoSolfege`（version 4.8.2）を有効化する
 6. **プラグイン → 移動ド階名** で実行する。ショートカットは「プラグインの管理」から割り当てられる
 
 ## 2. GitHub リポジトリから手元のツールへ反映する（更新）
@@ -50,7 +50,7 @@
 
 ### 2.2 配布版を新しい版へ差し替える
 
-1. [Releases](https://github.com/9yo9tyo/MovableDoSolfege/releases) で新しい版（いまは v4.8.1）を確認する
+1. [Releases](https://github.com/9yo9tyo/MovableDoSolfege/releases) で新しい版（いまは v4.8.2）を確認する
 2. `MovableDoSolfege_v<version>.zip` と `SHA256SUMS` を取得し、1 の 2 と同じ方法でチェックサムを照合する
 3. MuseScore を終了する
 4. いま使っている `Plugins\MovableDoSolfege` を `MovableDoSolfege_old` などにリネームする（戻せるように残す）
@@ -58,12 +58,12 @@
 
    ```bash
    # Windows（Git Bash から PowerShell を呼ぶ）
-   powershell -Command 'Expand-Archive -Path .\MovableDoSolfege_v4.8.1.zip -DestinationPath "$env:USERPROFILE\Documents\MuseScore4\Plugins" -Force'
+   powershell -Command 'Expand-Archive -Path .\MovableDoSolfege_v4.8.2.zip -DestinationPath "$env:USERPROFILE\Documents\MuseScore4\Plugins" -Force'
    ```
 
    ```bash
    # macOS / Linux
-   unzip -o MovableDoSolfege_v4.8.1.zip -d ~/Documents/MuseScore4/Plugins/
+   unzip -o MovableDoSolfege_v4.8.2.zip -d ~/Documents/MuseScore4/Plugins/
    ```
 
 6. MuseScore を起動し、プラグインの管理で version が新しくなったことを確認する
@@ -99,7 +99,7 @@ macOS / Linux はコピー先を `~/Documents/MuseScore4/Plugins/MovableDoSolfeg
 
 - プラグインの管理の一覧に出る `MovableDoSolfege` の version
 - プラグイン → 移動ド階名 が開くか
-- ファイル側は次の 1 行で確認できる（`4.8.2` が最新）
+- ファイル側は次の 1 行で確認でき、表示された版が [Releases](https://github.com/9yo9tyo/MovableDoSolfege/releases) の最新と一致すればよい
 
   ```bash
   grep -m1 'version:' MovableDoSolfege.qml
@@ -112,6 +112,8 @@ macOS / Linux はコピー先を `~/Documents/MuseScore4/Plugins/MovableDoSolfeg
 ## 3. 使い方
 
 処理する範囲は、**選択していればその範囲（段・声部を含む）、なければスコア全体**。操作は削除と付与の 2 つに分かれていて、どちらも単独で実行し、単独で取り消せる。
+
+選択範囲を取得できなかったときは、スコア全体へ広げずに中止する（画面に「範囲取得失敗」と出る）。全体を処理したいときは、選択を解除してから実行する。
 
 ### 3.1 既存の階名を削除する
 
@@ -136,6 +138,8 @@ macOS / Linux はコピー先を `~/Documents/MuseScore4/Plugins/MovableDoSolfeg
 調名を五線上部に 1 件書き込みました。
 タイでつながれた 2 件を省略。
 ```
+
+「調」を「主音を手動で指定」にしたときは、判定行が `主音 嬰ト` になり、書き込む調名も `Gis / 主音 嬰ト` のように長短を書かない（5.2）。
 
 転調があれば「区間 1（0 拍〜）: 二長調（88%）」のように区間ごとに行が増える。判定の理由（証拠の内訳や代替候補）まで見たいときは「判定理由をコンソールに出力する」をオンにする。出力先はログで、MuseScore をターミナルから起動した場合にだけ見える（4.7.8 の Windows では表示先がない）。
 
@@ -247,6 +251,7 @@ macOS / Linux はコピー先を `~/Documents/MuseScore4/Plugins/MovableDoSolfeg
 - 対象になるのは、譜表テキスト、システムテキスト、音符・休符に付いたテキスト（指番号を含む）。歌詞・和音記号・テンポ・強弱・リハーサルマークは消さない
 - 「範囲内の譜表・システムテキストをすべて」を選ぶと、`pizz.` のような指示や手動の指番号も消える。テンポ・強弱・リハーサルマーク・歌詞・和音記号はこの選択でも残る。消したくないものがあるスコアでは既定のまま使う
 - 1 文字の音名（`C` `H` `A` など）は既定では消さない。譜表テキストとして `A` などを書いている場合だけ「音名も削除（明示）」を使う
+- 削除の範囲は**選択した最後のセグメントまで**。付与と同じ境界で、選択した範囲の直後にあるテキストは消さない
 - 消せない要素があった場合は、件数と最初の失敗（型・文字列）が結果表示に残る
 
 **既知の制限（削除の取り消し後）**
@@ -258,6 +263,7 @@ macOS / Linux はコピー先を `~/Documents/MuseScore4/Plugins/MovableDoSolfeg
 - **プラグインの一覧に出ない**: プラグインのフォルダが `Plugins/MovableDoSolfege/MovableDoSolfege.qml` になっているか確認し、MuseScore を再起動する
 - **プラグインが二重に出る／片方が動かない**: 配布版とリポジトリ版が同居している。片方を退避して再起動する（2.5）
 - **読み込みエラーになる（リポジトリ版）**: `lib/textmatch.js` がプラグインのフォルダに無い。`lib` ごとコピーする
+- **「範囲取得失敗」と出る**: 選択を取り直すか、選択を解除してスコア全体で実行する（選択が取れないときに全体へ広げない仕様）
 - **何も付かない**: 選んだ範囲に音符があるか、画面の判定行（区間ごとの調と確度）が意図どおりかを確認する
 - **階名が重なる**: 先に削除を実行してから付与する。和音の全構成音モードで段が詰まっている場合は、文字サイズを下げるか和音の扱いを変える
 - **ダイアログの文字が見えない**: 配色を「ダーク」または「ライト」に固定する
@@ -267,4 +273,7 @@ macOS / Linux はコピー先を `~/Documents/MuseScore4/Plugins/MovableDoSolfeg
 
 - [docs/development.md](docs/development.md) — 長短調の判定アルゴリズム、階名の計算、既存テキストの収集経路、配色の判定、実機での受け入れ確認手順、カスタマイズ
 - [docs/acceptance-4.7.8-linux.md](docs/acceptance-4.7.8-linux.md) — MuseScore Studio 4.7.8（Linux）での実機確認の記録
+- [docs/compat.md](docs/compat.md) — 実機 API の互換性記録（probe の結果、環境別）
+- [docs/acceptance-4.7.8-windows.md](docs/acceptance-4.7.8-windows.md) — MuseScore Studio 4.7.8（Windows）での配布版の受け入れ確認
+- [CONTRIBUTING.md](CONTRIBUTING.md) — AI と人間の分担、変更の出し方、品質ゲート、書いてはいけない情報
 - [tools/README.md](tools/README.md) — API 動作確認プローブと、Actions を使わない手動リリース手順
