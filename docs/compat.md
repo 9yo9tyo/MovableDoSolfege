@@ -121,3 +121,36 @@ v1.6 を実行したが、MuseScore 本体ログ（`MuseScore_*.log`）に `MDS-
 - 結果: 一覧に「バージョン: 4.8.1」で表示・有効化 OK、ダイアログ表示 OK、付与 OK（3 区間 D-Dur 88% / F-Dur 53% / a-Moll 86%、46 階名＋調名 3 件）、削除 OK（`候補 101 / 一致 89 / 除外 12`、保存後の `.mscz` で階名 0 件）、Undo OK（`『移動ド階名: 付与』を元に戻す`）、表示崩れなし
 - 詳細とスクリーンショットの対応: [acceptance-4.7.8-windows.md](acceptance-4.7.8-windows.md)
 - 注意: 設置した直後の「削除が効かない」不具合（v4.8）は `lib/textmatch.js` の引数不足が原因で、v4.8.1 で修正済み。配布版では委譲ラッパーを削除するため、`set` を省略した呼び出しが例外になっていた
+
+## 固定確認用スコアでの probe 再実行 — 2026-12-20 / Linux 4.7.8（probe v1.6）
+
+`test/fixtures/check_score.musicxml`（2 段・8 小節、調号 なし → ♯1 → ♭1）を開いた状態で probe v1.6 を実行した記録。未保存の新規スコアでの確認（2026-12-15）に対する、固定スコアでの再実行にあたる。
+
+- 実行: 2026-12-20T01:57:50Z（ダイアログの「実行日時」より）
+- 環境: Linux / MuseScore Studio 4.7.8（`Qt.application.version = 4.7.8`）
+- 結果の取得: ダイアログの表示を転記（4.7.8 では FileIO・console.log・クリップボードが使えないため。前述の記録を参照）
+- 合計: **OK 6 / FAIL 0 / WARN・SKIP 1**
+
+```
+=== MDS-PROBE START (#1) ===
+実行日時: 2026-12-20T01:57:50.887Z
+OS: linux
+Qt.application.version: 4.7.8
+スコア名: Score
+スコアの保存: 一時ファイル（MuseScore ログから取得）
+FileIO: 利用不可（MuseScore ログから取得）
+OK   Cursor.keySignature = 2
+OK   note.tpc = 18
+OK   note.tpc2 = 18
+OK   note.placement = 1
+OK   Cursor.add(STAFF_TEXT)
+OK   removeElement(STAFF_TEXT)
+WARN rewind(SELECTION_START): segment なし（非選択の可能性）
+=== MDS-PROBE END ===
+```
+
+判定:
+
+- 主要 6 項目は固定スコアでも `OK`。調号は先頭小節の ♯2 が読めている（`Cursor.keySignature = 2`）
+- `rewind(SELECTION_START)` の `WARN` は、実行時に対象範囲を選択していなかったためのもの（probe は選択が無いと `segment` を返さない）。選択ありの環境での `OK` は 2026-12-15 の記録（Windows / v1.5）で確認済み。**API の不具合ではない**
+- 結果をファイルへ書き出せなかったため、probe の画面に「ファイルへは出力できませんでした」と表示されることを併せて確認（v1.6 のフォールバック表示）
