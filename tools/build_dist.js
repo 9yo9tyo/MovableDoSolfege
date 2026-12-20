@@ -24,7 +24,9 @@ const DIST_QML = path.join(DIST_DIR, "MovableDoSolfege.qml");
 
 const LIB_FUNCS = ["buildSolfegeSet", "buildRiskySingle", "stripMarkup",
                    "isSolfegeWord", "isSolfegeText"];
-const WRAPPERS = ["stripMarkup", "isSolfegeWord", "isSolfegeText"];
+const WRAPPERS = ["stripMarkup", "isSolfegeWord", "isSolfegeText",
+                  "jpNameOf", "germanNameOf", "keyName", "germanKeyName",
+                  "keyBannerTexts", "isKeyBannerText"];
 
 const MARK_START = "//=== MDS-INJECT-START (lib/textmatch.js) ===";
 const MARK_END = "//=== MDS-INJECT-END ===";
