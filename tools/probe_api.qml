@@ -66,6 +66,9 @@ MuseScore {
         return out;
     }
 
+    // 候補の保存先を先頭から順に試し、最初に書けた所で成功を返す。
+    // 失敗は握りつぶさず、どの経路も書けなかった場合は false を返して
+    // 呼び出し側（runProbe）が「ログへ出力できなかった」ことを画面に出す。
     function writeLog(text) {
         var io = getFileIo();
         if (!io) return false;
@@ -76,7 +79,9 @@ MuseScore {
                 io.write(text);
                 lastLogPath = paths[i];
                 return true;
-            } catch (e) {}
+            } catch (e) {
+                /* この経路には書けなかった。次の候補へフォールバックする */
+            }
         }
         return false;
     }
@@ -173,6 +178,8 @@ MuseScore {
             var ok = writeLog(text);
             if (ok) {
                 text += "\n\n→ QML 同階層にもログを出力しました: " + lastLogPath;
+            } else {
+                text += "\n\n→ ファイルへは出力できませんでした。MuseScore 本体のログ（MDS-PROBE で検索）を参照してください。";
             }
 
             var okN = 0, failN = 0, otherN = 0;
