@@ -1849,8 +1849,19 @@ MuseScore {
         }
     }
 
-    // その位置にある古い調名テキスト（「〜長調」「〜短調」「-Dur」「-Moll」）を消す。
+    // その位置にある古い調名テキストを消す。
     // 繰り返し実行しても重ならないようにするため。
+    // 自動判定のバナーは「〜長調」「〜短調」「-Dur」「-Moll」を含む。
+    // 手動モードのバナーは長短を断定しない「<ドイツ語名> / 主音 <日本語名>」なので、
+    // この形も削除対象にする（#26）。条件を片方だけ直すと、モードを切り替えたときに
+    // 古いバナーが残って重なる。
+    function isKeyBannerText(txt) {
+        var t = txt.replace(/^\s+|\s+$/g, "");
+        if (t.indexOf("長調") >= 0 || t.indexOf("短調") >= 0
+            || t.indexOf("-Dur") >= 0 || t.indexOf("-Moll") >= 0) return true;
+        return t.indexOf("/ 主音 ") >= 0;
+    }
+
     function removeKeyBannersAt(c) {
         var seg = null;
         try { seg = c.segment; } catch (e) { return; }
@@ -1864,9 +1875,7 @@ MuseScore {
             var t = -1;
             try { t = anns[i].type; } catch (e3) { continue; }
             if (t !== Element.STAFF_TEXT && t !== Element.SYSTEM_TEXT) continue;
-            var txt = textOf(anns[i]);
-            if (txt.indexOf("長調") >= 0 || txt.indexOf("短調") >= 0
-                || txt.indexOf("-Dur") >= 0 || txt.indexOf("-Moll") >= 0) {
+            if (isKeyBannerText(textOf(anns[i]))) {
                 victims.push(anns[i]);
             }
         }
