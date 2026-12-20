@@ -25,13 +25,15 @@ GitHub Actions が使えない／止まっている環境でも、同じ検証�
 
 ```bash
 node --test && node tools/build_dist.js && node tools/verify_dist.js
-git tag v4.8.1          # MovableDoSolfege.qml の version と一致させる
-git push origin v4.8.1
-gh release create v4.8.1 dist/MovableDoSolfege_v4.8.1.zip dist/SHA256SUMS \
-  --title "MovableDoSolfege v4.8.1" --notes-file release_notes.md
+git tag v4.8.2          # MovableDoSolfege.qml の version と一致させる
+git push origin v4.8.2
+gh release create v4.8.2 dist/MovableDoSolfege_v4.8.2.zip dist/SHA256SUMS \
+  --verify-tag --title "MovableDoSolfege v4.8.2" --notes-file release_notes.md
 ```
 
-Release の本文は `.github/workflows/release.yml` の NOTES と同じ文面を使う（`release_notes.md` に書き出し、チェックサムだけ実際の値に差し替える）。タグを push したくない場合は `gh release create` だけでもよい（タグは自動で作られる）。zip と `SHA256SUMS` の両方を添付する。
+Release の本文は `.github/workflows/release.yml` の NOTES と同じ文面を使う（`release_notes.md` に書き出し、チェックサムだけ実際の値に差し替える）。タグを push しない場合は先に `git tag` で作る（`--verify-tag` があるため、`gh release create` だけでは作られない）。zip と `SHA256SUMS` の両方を添付する。
+
+作業ツリーが別コミットのままだと、その成果物がタグに添付される。実行前に `git rev-parse HEAD` と `git rev-parse v4.8.2^{commit}` が同じことを確かめる。
 
 ---
 

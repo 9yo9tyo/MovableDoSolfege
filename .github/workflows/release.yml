@@ -16,7 +16,25 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      # 手動実行では実行したブランチではなく、指定したタグのコミットを checkout する
+      # （ブランチの成果物を別バージョンのタグに添付しないため）
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: checkout したコミットがタグと一致するか
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          git fetch --force --no-tags origin "refs/tags/${TAG}:refs/tags/${TAG}"
+          HEAD_SHA=$(git rev-parse HEAD)
+          TAG_SHA=$(git rev-parse "refs/tags/${TAG}^{commit}")
+          if [ "${HEAD_SHA}" != "${TAG_SHA}" ]; then
+            echo "checkout したコミット ${HEAD_SHA} がタグ ${TAG} のコミット ${TAG_SHA} と一致しません" >&2
+            exit 1
+          fi
+          echo "checkout したコミット = ${TAG} のコミット（${HEAD_SHA}）OK"
 
       - uses: actions/setup-node@v4
         with:
@@ -82,5 +100,5 @@ jobs:
             gh release upload "${TAG}" "${ZIP}" dist/SHA256SUMS
           else
             gh release create "${TAG}" "${ZIP}" dist/SHA256SUMS \
-              --title "MovableDoSolfege ${TAG}" --notes "${NOTES}"
+              --verify-tag --title "MovableDoSolfege ${TAG}" --notes "${NOTES}"
           fi
