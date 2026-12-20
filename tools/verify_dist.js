@@ -137,6 +137,25 @@ if (/selectRange\s*\([^)]*endTick\s*\+\s*1/.test(bodyOf(dist, "collectTextsInRan
     fail("予備経路（collectTextsInRange）の selectRange が終端を 1 tick 広げています");
 }
 
+// 5) 調名バナーの削除条件（#26）
+// 手動モードのバナーは「<ドイツ語名> / 主音 <日本語名>」で長短を含まないため、
+// 「長調・短調・-Dur・-Moll」だけを消す条件では再実行時に重なる。
+// 生成側（keyBannerOf / forcedDecision）と削除側（isKeyBannerText）の形式が
+// 揃っていることを静的に確かめる。
+const bannerText = bodyOf(dist, "isKeyBannerText");
+if (!/"\/ 主音 "/.test(bannerText)) {
+    fail("isKeyBannerText が手動モードのバナー（「/ 主音 」）を対象にしていません");
+}
+if (!/isKeyBannerText\(/.test(bodyOf(dist, "removeKeyBannersAt"))) {
+    fail("removeKeyBannersAt が isKeyBannerText を使っていません（削除条件が分散しています）");
+}
+if (!/" \/ "/.test(bodyOf(dist, "keyBannerOf"))) {
+    fail("keyBannerOf が手動モードのバナーを「 / 」区切りで作っていません");
+}
+if (!/"主音 "/.test(bodyOf(dist, "forcedDecision"))) {
+    fail("forcedDecision の手動モードの label が「主音 」で始まっていません");
+}
+
 fs.rmSync(tmpDir, { recursive: true, force: true });
 console.log("verify_dist: 等価性チェック 合格（" + corpus.length + " 件）");
 console.log("verify_dist: すべて合格");
