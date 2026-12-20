@@ -75,7 +75,7 @@ import "lib/textmatch.js" as TextMatchLib
 
 MuseScore {
     id: plugin
-    version: "4.8.4"
+    version: "4.8.5"
     description: "調号を基準に移動ド階名を音符へ自動付与（アメリカ式／松下式／日本式）。長短調は自動判定"
     menuPath: "Plugins.移動ド階名"
     pluginType: "dialog"
@@ -1873,9 +1873,11 @@ MuseScore {
         return set;
     }
 
+    // 照合は本文そのままで行う（前後の空白を落とさない）。プラグインが書くバナーに
+    // 前後の空白は無いので、trim すると「同じ本文＋空白」の利用者テキストまで
+    // 一致してしまう（#36）。
     function isKeyBannerText(txt) {
-        var t = txt.replace(/^\s+|\s+$/g, "");
-        return plugin.keyBannerTexts()[t] === 1;
+        return plugin.keyBannerTexts()[txt] === 1;
     }
 
     function removeKeyBannersAt(c) {

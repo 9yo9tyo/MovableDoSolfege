@@ -146,6 +146,9 @@ const bannerText = bodyOf(dist, "isKeyBannerText");
 if (/indexOf\(|\.test\(/.test(bannerText)) {
     fail("isKeyBannerText が部分一致・形の一致で判定しています（利用者のテキストを巻き込みます）");
 }
+if (/replace\(\/\^\\s\+/.test(bannerText) || /\btrim\(/.test(bannerText)) {
+    fail("isKeyBannerText が本文を trim しています（空白付きの利用者テキストを巻き込みます）");
+}
 if (!/keyBannerTexts\(\)/.test(bannerText)) {
     fail("isKeyBannerText が生成集合（keyBannerTexts）との一致で判定していません");
 }
