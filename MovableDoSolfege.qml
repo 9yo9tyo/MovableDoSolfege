@@ -75,7 +75,7 @@ import "lib/textmatch.js" as TextMatchLib
 
 MuseScore {
     id: plugin
-    version: "4.8.3"
+    version: "4.8.4"
     description: "調号を基準に移動ド階名を音符へ自動付与（アメリカ式／松下式／日本式）。長短調は自動判定"
     menuPath: "Plugins.移動ド階名"
     pluginType: "dialog"
@@ -1851,18 +1851,31 @@ MuseScore {
 
     // その位置にある古い調名テキストを消す。
     // 繰り返し実行しても重ならないようにするため。
-    // 判定は「部分一致」ではなく「プラグインが書きうる文字列」に閉じる（#32）。
-    // 部分一致（例: 「長調」を含む）だと、同じ位置にある利用者の譜表テキストを
-    // 巻き込んで消してしまう。
-    //  - 手動指定: 主音は 15 通りなので、生成しうる 15 本と完全一致で比べる
-    //  - 自動判定: 「<ドイツ語の調名> / <日本式の調名>」の形に限定する
+    // 判定は「部分一致」でも「形の一致」でもなく、プラグインが書きうる文字列の
+    // 集合との完全一致で行う（#32 / #34）。形で縛ると、`A-Dur / この曲は長調` の
+    // ような利用者の譜表テキストを巻き込んで消してしまう。
+    //  - 自動判定: 調号 -7〜+7 の長調、その関係短調（+3）、ラ基準（長調の主音を短調として読む）
+    //  - 手動指定: 選べる主音 15 通り
+    function keyBannerTexts() {
+        var set = {};
+        var i;
+        var t;
+        for (i = -7; i <= 7; i++) {
+            t = plugin.tpcBaseNote + i;
+            set[germanKeyName(t, "major") + " / " + keyName(t, "major")] = 1;
+            set[germanKeyName(t, "minor") + " / " + keyName(t, "minor")] = 1;
+            set[germanKeyName(t + 3, "minor") + " / " + keyName(t + 3, "minor")] = 1;
+        }
+        for (i = 0; i < plugin.tonicTpc.length; i++) {
+            t = plugin.tonicTpc[i];
+            set[germanNameOf(t) + " / 主音 " + jpNameOf(t)] = 1;
+        }
+        return set;
+    }
+
     function isKeyBannerText(txt) {
         var t = txt.replace(/^\s+|\s+$/g, "");
-        for (var i = 0; i < plugin.tonicTpc.length; i++) {
-            var tpc = plugin.tonicTpc[i];
-            if (t === germanNameOf(tpc) + " / 主音 " + jpNameOf(tpc)) return true;
-        }
-        return /^[A-Ha-h][A-Za-z]{0,6}-(Dur|Moll) \/ .+(長調|短調)$/.test(t);
+        return plugin.keyBannerTexts()[t] === 1;
     }
 
     function removeKeyBannersAt(c) {
