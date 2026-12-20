@@ -75,15 +75,18 @@ jobs:
           set -euo pipefail
           ZIP=$(ls dist/*.zip)
           VERSION="${TAG#v}"
-          NOTES=$(cat <<TXT
+          # 本文はシングルクォートのヒアドキュメントで組む。引用符なしだと
+          # 本文中のバッククォートがコマンド置換として実行され、テスト出力が混入する (#28)。
+          # チェックサムだけは後から差し込む。
+          NOTES=$(cat <<'TXT'
           配布用の単一ファイル版です。開発版（分割構成）と同じ機能を持ちます。
 
           ## 設置
           1. このリリースの zip と SHA256SUMS をダウンロード
-          2. チェックサムを確認（Windows: \`Get-FileHash <zip> -Algorithm SHA256\` / macOS: \`shasum -a 256 <zip>\`）
-          3. zip を解凍し、\`MovableDoSolfege\` フォルダごとプラグインフォルダへ置く
-             - Windows: \`C:\\Users\\<ユーザー名>\\Documents\\MuseScore4\\Plugins\\\`
-             - macOS / Linux: \`~/Documents/MuseScore4/Plugins/\`
+          2. チェックサムを確認（Windows: `Get-FileHash <zip> -Algorithm SHA256` / macOS: `shasum -a 256 <zip>`）
+          3. zip を解凍し、`MovableDoSolfege` フォルダごとプラグインフォルダへ置く
+             - Windows: `C:\Users\<ユーザー名>\Documents\MuseScore4\Plugins\`
+             - macOS / Linux: `~/Documents/MuseScore4/Plugins/`
           4. MuseScore を再起動し、プラグイン → プラグインの管理 で有効化 → 実行
 
           ## 検証
@@ -91,11 +94,12 @@ jobs:
           - 実機確認の記録: docs/acceptance-4.7.8-linux.md
 
           ## チェックサム
-          \`\`\`
-          $(cat dist/SHA256SUMS)
-          \`\`\`
+          ```
+          __SHA256SUMS__
+          ```
           TXT
           )
+          NOTES="${NOTES/__SHA256SUMS__/$(cat dist/SHA256SUMS)}"
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" "${ZIP}" dist/SHA256SUMS
           else
