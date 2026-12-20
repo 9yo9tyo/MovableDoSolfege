@@ -58,6 +58,13 @@
 //   調の判定          … buildRegions / autoDecisions / viterbiPath / aggregate / evaluate
 //   既存テキスト削除  … 収集・判定・削除・結果表示
 //   表記変換          … TPC・音名・シラブル
+//
+// 構文（JavaScript）
+//   var / function による ES5 構文で統一している。MuseScore Studio 4.7.8
+//   （同梱 Qt 6.10.2）では let / const / アロー関数 / テンプレートリテラルが
+//   動くことを実機 probe で確認済みだが（#21）、既存コードとの一貫性と、
+//   古い QML エンジンでも読めることを優先して var のままにしている。
+//   移行する場合は、書き換えと実機での受け入れ確認を 1 つの変更として行う。
 //=============================================================================
 
 import QtQuick 2.9
@@ -918,12 +925,13 @@ MuseScore {
 
         var notes     = collectNotes(cfg, range);
         var decisions = buildDecisions(cfg, range, notes);
-        var res       = applySolfege(cfg, range, decisions);
+        var applyResult = applySolfege(cfg, range, decisions);
 
-        plugin.statusText = buildStatusLines(decisions, res.count, res.tiedSkips, res.keys);
+        plugin.statusText = buildStatusLines(decisions, applyResult.count,
+                                             applyResult.tiedSkips, applyResult.keys);
 
         if (cfg.verbose) logDecisions(decisions);
-        console.log("移動ド階名: " + res.count + " 個付与 / 区間 " + decisions.length);
+        console.log("移動ド階名: " + applyResult.count + " 個付与 / 区間 " + decisions.length);
     }
 
     //===========================================================  走査

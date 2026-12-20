@@ -1,0 +1,75 @@
+name: バグ報告
+description: 動作がおかしい・エラーが出る・結果が期待と違う
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        報告ありがとうございます。分かる範囲で構いませんので、下の項目を埋めてください。
+        個人名・端末名・ユーザーフォルダを含むパスは書かないでください（ユーザー名は `<ユーザー名>` と表記）。
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 起きたこと
+      description: 何をしたときに、何が起きたか
+      placeholder: 「階名を付与」を押すと何も起きず、画面下に何も表示されない、など
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待していた動作
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      description: スコアの状態（調号・選択範囲・段の数）も分かると助かります
+      placeholder: |
+        1. 調号が♯2つのスコアを開く
+        2. プラグイン → 移動ド階名 を実行
+        3. ...
+    validations:
+      required: true
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: プラグインのバージョン
+      description: プラグインの管理に表示される version
+      placeholder: 4.8.1
+    validations:
+      required: true
+
+  - type: input
+    id: musescore-version
+    attributes:
+      label: MuseScore のバージョン
+      description: ヘルプ → MuseScore Studio について で確認できます
+      placeholder: MuseScore Studio 4.7.8
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - その他
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 補足（任意）
+      description: スクリーンショット、コンソールの表示、気づいたことなど。写り込みに個人名・端末名が無いか確認してください
+    validations:
+      required: false
