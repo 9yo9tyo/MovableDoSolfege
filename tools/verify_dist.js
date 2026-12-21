@@ -24,7 +24,9 @@ const MARK_START = "//=== MDS-INJECT-START (lib/textmatch.js) ===";
 const MARK_END = "//=== MDS-INJECT-END ===";
 
 const EXPORTS = ["buildSolfegeSet", "buildRiskySingle", "stripMarkup",
-                 "isSolfegeWord", "isSolfegeText"];
+                 "isSolfegeWord", "isSolfegeText",
+                 "jpNameOf", "germanNameOf", "keyName", "germanKeyName",
+                 "keyBannerTexts", "isKeyBannerText"];
 
 function fail(msg) {
     console.error("verify_dist: " + msg);
@@ -80,6 +82,25 @@ function sameKeys(a, b) {
 
 if (!sameKeys(libSet, distSet)) fail("solfegeSet が分割版と dist 版で一致しません");
 if (!sameKeys(libRisky, distRisky)) fail("riskySingle が分割版と dist 版で一致しません");
+// 調名バナー（#39 / #43）: 集合そのものと判定結果を突き合わせる。
+const libBanners = lib.keyBannerTexts();
+const distBanners = d.keyBannerTexts();
+if (!sameKeys(libBanners, distBanners)) {
+    fail("keyBannerTexts が分割版と dist 版で一致しません");
+}
+const bannerCorpus = Object.keys(libBanners).concat([
+    "A-Dur / この曲は長調", "e-Moll / サビは短調", "解説 / 主音 ハ",
+    " G-Dur / ト長調 ", "G-Dur / ト長調", "G-Dur", "ここから長調", ""
+]);
+for (const s of bannerCorpus) {
+    if (lib.isKeyBannerText(s) !== d.isKeyBannerText(s)) {
+        fail("isKeyBannerText('" + s + "') が一致しません");
+    }
+    if (d.isKeyBannerText(s) !== (distBanners[s] === 1)) {
+        fail("isKeyBannerText('" + s + "') が dist 版の集合と食い違っています");
+    }
+}
+
 
 const corpus = [
     "ハ", "嬰ハ", "重変ホ", "do", "do♯", "do♭♭", "ハ・ホ・ト", "Cis", "Heses",

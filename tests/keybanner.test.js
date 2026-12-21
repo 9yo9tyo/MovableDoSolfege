@@ -4,9 +4,14 @@
 // node --test で落ちるようにするため、集合の中身をここに書き下す。
 // 期待値を生成関数から作ると、生成側の欠落をそのまま追認してしまう。
 
+// 環境変数 TM_MODULE で対象モジュールを差し替えられる（tools/verify_dist.js が
+// dist の注入セクションを指して同じテストを実行する）。
+
 const test = require("node:test");
 const assert = require("node:assert");
-const lib = require("../lib/textmatch.js");
+const path = require("path");
+
+const lib = require(path.resolve(__dirname, process.env.TM_MODULE || "../lib/textmatch.js"));
 
 // 調号 -7〜+7 の長調とその関係短調（+3）・ラ基準、手動指定の主音 15 通り。
 // 重複を除いて 48 本。
