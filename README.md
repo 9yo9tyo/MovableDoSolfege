@@ -2,7 +2,7 @@
 
 調号を基準に移動ドの階名を算出し、音符の上下へ譜表テキストとして書き込む MuseScore Studio 4.x 用プラグイン。階名はアメリカ式・松下式・日本式の 3 方式。長短調は自動判定し、既存の階名を削除してから付け直せる。
 
-- バージョン: 4.8.5
+- バージョン: 4.8.6
 - ファイル: `MovableDoSolfege.qml`（配布版はこの 1 ファイルだけ）
 - 対象: MuseScore Studio 4.x（4.0 以降。4.7.8 で確認）
 - ライセンス: GPL-3.0（MuseScore 本体と同一）
@@ -14,17 +14,17 @@
 
    ```powershell
    # Windows（PowerShell）
-   Get-FileHash .\MovableDoSolfege_v4.8.5.zip -Algorithm SHA256
+   Get-FileHash .\MovableDoSolfege_v4.8.6.zip -Algorithm SHA256
    Get-Content .\SHA256SUMS
    ```
 
    ```bash
    # macOS / Linux
-   shasum -a 256 MovableDoSolfege_v4.8.5.zip
+   shasum -a 256 MovableDoSolfege_v4.8.6.zip
    cat SHA256SUMS
    ```
 
-   表示されたハッシュが `SHA256SUMS` の `MovableDoSolfege_v4.8.5.zip` の行と一致すればよい。
+   表示されたハッシュが `SHA256SUMS` の `MovableDoSolfege_v4.8.6.zip` の行と一致すればよい。
 
 3. zip を解凍し、**`MovableDoSolfege` フォルダごと**プラグインフォルダへ置く（解凍すると `MovableDoSolfege\MovableDoSolfege.qml` の 1 ファイルになる）
 
@@ -34,7 +34,7 @@
    | macOS / Linux | `~/Documents/MuseScore4/Plugins/` |
 
 4. MuseScore を起動する（起動中なら再起動する。プラグインの一覧は起動時に読み込まれる）
-5. **プラグイン → プラグインの管理** を開き、`MovableDoSolfege`（version 4.8.5）を有効化する
+5. **プラグイン → プラグインの管理** を開き、`MovableDoSolfege`（version 4.8.6）を有効化する
 6. **プラグイン → 移動ド階名** で実行する。ショートカットは「プラグインの管理」から割り当てられる
 
 ## 2. GitHub リポジトリから手元のツールへ反映する（更新）
@@ -50,7 +50,7 @@
 
 ### 2.2 配布版を新しい版へ差し替える
 
-1. [Releases](https://github.com/9yo9tyo/MovableDoSolfege/releases) で新しい版（いまは v4.8.5）を確認する
+1. [Releases](https://github.com/9yo9tyo/MovableDoSolfege/releases) で新しい版（いまは v4.8.6）を確認する
 2. `MovableDoSolfege_v<version>.zip` と `SHA256SUMS` を取得し、1 の 2 と同じ方法でチェックサムを照合する
 3. MuseScore を終了する
 4. いま使っている `Plugins\MovableDoSolfege` を `MovableDoSolfege_old` などにリネームする（戻せるように残す）
@@ -58,12 +58,12 @@
 
    ```bash
    # Windows（Git Bash から PowerShell を呼ぶ）
-   powershell -Command 'Expand-Archive -Path .\MovableDoSolfege_v4.8.5.zip -DestinationPath "$env:USERPROFILE\Documents\MuseScore4\Plugins" -Force'
+   powershell -Command 'Expand-Archive -Path .\MovableDoSolfege_v4.8.6.zip -DestinationPath "$env:USERPROFILE\Documents\MuseScore4\Plugins" -Force'
    ```
 
    ```bash
    # macOS / Linux
-   unzip -o MovableDoSolfege_v4.8.5.zip -d ~/Documents/MuseScore4/Plugins/
+   unzip -o MovableDoSolfege_v4.8.6.zip -d ~/Documents/MuseScore4/Plugins/
    ```
 
 6. MuseScore を起動し、プラグインの管理で version が新しくなったことを確認する

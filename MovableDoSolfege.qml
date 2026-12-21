@@ -75,7 +75,7 @@ import "lib/textmatch.js" as TextMatchLib
 
 MuseScore {
     id: plugin
-    version: "4.8.5"
+    version: "4.8.6"
     description: "調号を基準に移動ド階名を音符へ自動付与（アメリカ式／松下式／日本式）。長短調は自動判定"
     menuPath: "Plugins.移動ド階名"
     pluginType: "dialog"
