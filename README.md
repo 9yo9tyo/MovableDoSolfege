@@ -37,16 +37,18 @@
 5. **プラグイン → プラグインの管理** を開き、`MovableDoSolfege`（version 4.8.6）を有効化する
 6. **プラグイン → 移動ド階名** で実行する。ショートカットは「プラグインの管理」から割り当てられる
 
-## 2. GitHub リポジトリから手元のツールへ反映する（更新）
+## 2. 新しい版へ更新する
 
-新しい版が出たときに、GitHub の内容を手元の MuseScore へ反映する手順。入れた方法によって更新のしかたが変わる。
+新しい版が出たときに、手元の MuseScore のプラグインを差し替える手順。
 
 ### 2.1 どちらで入れたかで更新方法が決まる
+
+ここは Releases の zip で入れた人向けの手順。リポジトリを複製して使う開発版は本 README では扱わない。
 
 | いま入っているもの | 見分け方 | 更新方法 |
 |---|---|---|
 | Releases の zip（配布版） | `Plugins\MovableDoSolfege\` に `MovableDoSolfege.qml` だけがある | 2.2 |
-| リポジトリを複製したもの（開発版） | 同じフォルダに `lib\textmatch.js` がある | 2.3 |
+| リポジトリを複製したもの（開発版） | 同じフォルダに `lib\textmatch.js` がある | 本 README の対象外。[docs/development.md](docs/development.md) の「8. 開発版（未リリース）を手元で試す」へ |
 
 ### 2.2 配布版を新しい版へ差し替える
 
@@ -69,33 +71,7 @@
 6. MuseScore を起動し、プラグインの管理で version が新しくなったことを確認する
 7. 問題がなければ `MovableDoSolfege_old` を削除する
 
-### 2.3 リポジトリから直接使う（未リリースの変更を試したいとき）
-
-初回だけ複製する。
-
-```bash
-git clone https://github.com/9yo9tyo/MovableDoSolfege.git
-```
-
-`MovableDoSolfege.qml` と `lib` フォルダを**フォルダ構成のまま** `Plugins/MovableDoSolfege/` へコピーする（ビルドは不要。`lib/textmatch.js` が無いと読み込みに失敗する）。
-
-```bash
-# Windows（Git Bash）
-cp MovableDoSolfege.qml "$USERPROFILE/Documents/MuseScore4/Plugins/MovableDoSolfege/"
-cp -r lib "$USERPROFILE/Documents/MuseScore4/Plugins/MovableDoSolfege/"
-```
-
-以後の更新は複製を最新にしてから同じコピーをやり直す。
-
-```bash
-cd MovableDoSolfege
-git pull
-# 上の cp 2 行をもう一度実行する
-```
-
-macOS / Linux はコピー先を `~/Documents/MuseScore4/Plugins/MovableDoSolfege/` に読み替える。特定のブランチや過去の版を試すときは `git checkout <branch>` のあとで同じコピーをする。MuseScore を再起動すると反映される。
-
-### 2.4 反映されたかを確かめる
+### 2.3 反映されたかを確かめる
 
 - プラグインの管理の一覧に出る `MovableDoSolfege` の version
 - プラグイン → 移動ド階名 が開くか
@@ -105,7 +81,7 @@ macOS / Linux はコピー先を `~/Documents/MuseScore4/Plugins/MovableDoSolfeg
   grep -m1 'version:' MovableDoSolfege.qml
   ```
 
-### 2.5 2 つの版を同じフォルダに置かない
+### 2.4 2 つの版を同じフォルダに置かない
 
 配布版もリポジトリ版も同じメニュー名（`Plugins.移動ド階名`）で登録される。同じプラグインフォルダに両方を置くと、**プラグインが二重に出る／片方が読み込まれない**ことがある。切り替えるときは、使わない側のフォルダを別の場所へ退避してから MuseScore を再起動する。
 
@@ -261,8 +237,8 @@ macOS / Linux はコピー先を `~/Documents/MuseScore4/Plugins/MovableDoSolfeg
 ## 7. うまくいかないとき
 
 - **プラグインの一覧に出ない**: プラグインのフォルダが `Plugins/MovableDoSolfege/MovableDoSolfege.qml` になっているか確認し、MuseScore を再起動する
-- **プラグインが二重に出る／片方が動かない**: 配布版とリポジトリ版が同居している。片方を退避して再起動する（2.5）
-- **読み込みエラーになる（リポジトリ版）**: `lib/textmatch.js` がプラグインのフォルダに無い。`lib` ごとコピーする
+- **プラグインが二重に出る／片方が動かない**: 配布版とリポジトリ版が同居している。片方を退避して再起動する（2.4）
+- **リポジトリから複製した版で読み込みエラーになる**: 開発版の配置は [docs/development.md](docs/development.md) の「8. 開発版（未リリース）を手元で試す」を参照する
 - **「範囲取得失敗」と出る**: 選択を取り直すか、選択を解除してスコア全体で実行する（選択が取れないときに全体へ広げない仕様）
 - **何も付かない**: 選んだ範囲に音符があるか、画面の判定行（区間ごとの調と確度）が意図どおりかを確認する
 - **階名が重なる**: 先に削除を実行してから付与する。和音の全構成音モードで段が詰まっている場合は、文字サイズを下げるか和音の扱いを変える

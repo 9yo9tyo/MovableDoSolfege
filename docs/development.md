@@ -121,7 +121,7 @@ MuseScore の `Text` は、文字サイズなどを設定すると本文をリ�
 
 ## 5. 実機での受け入れ確認
 
-MuseScore Studio 4.7.8（Linux）では実施済みで、結果は [acceptance-4.7.8-linux.md](acceptance-4.7.8-linux.md) にある。以下は Windows / macOS を含めて再実施するときの手順。危険度の低い項目から並べてあるため、問題が出た時点で中断してよい。
+MuseScore Studio 4.7.8（Linux）では実施済みで、結果は [acceptance-4.7.8-linux.md](acceptance-4.7.8-linux.md) にある。開発版（リポジトリから複製した版）で確認するときの配置は 8 章。以下は Windows / macOS を含めて再実施するときの手順。危険度の低い項目から並べてあるため、問題が出た時点で中断してよい。
 
 ### 5.1 準備
 
@@ -259,3 +259,37 @@ node --test && node tools/build_dist.js && node tools/verify_dist.js
 ```
 
 `v<version>` のタグを push すると GitHub Actions が同じ検証を回し、Release に zip と `SHA256SUMS` を添付する（`.github/workflows/release.yml`）。詳細は `tools/README.md`。
+
+## 8. 開発版（未リリース）を手元で試す
+
+Releases に出ていない変更を実機で確かめるときの配置手順。利用者向けの手順は [README](../README.md) の 1〜2 章。
+
+初回だけ複製する。
+
+```bash
+git clone https://github.com/9yo9tyo/MovableDoSolfege.git
+```
+
+`MovableDoSolfege.qml` と `lib` フォルダを**フォルダ構成のまま** `Plugins/MovableDoSolfege/` へコピーする（ビルドは不要。`lib/textmatch.js` が無いと読み込みに失敗する）。
+
+```bash
+# Windows（Git Bash）
+cp MovableDoSolfege.qml "$USERPROFILE/Documents/MuseScore4/Plugins/MovableDoSolfege/"
+cp -r lib "$USERPROFILE/Documents/MuseScore4/Plugins/MovableDoSolfege/"
+```
+
+以後の更新は複製を最新にしてから同じコピーをやり直す。
+
+```bash
+cd MovableDoSolfege
+git pull
+# 上の cp 2 行をもう一度実行する
+```
+
+macOS / Linux はコピー先を `~/Documents/MuseScore4/Plugins/MovableDoSolfege/` に読み替える。特定のブランチや過去の版を試すときは `git checkout <branch>` のあとで同じコピーをする。MuseScore を再起動すると反映される。
+
+注意点:
+
+- **配布版と同じフォルダに置かない。** どちらも同じメニュー名（`Plugins.移動ド階名`）で登録されるため、同居すると二重に出る／片方が読み込まれないことがある。切り替えるときは使わない側を別の場所へ退避してから再起動する。
+- 配置後に読み込みエラーが出たら、まず `lib/textmatch.js` がプラグインのフォルダにあるかを見る（`lib` ごとコピーする）。
+- 配布版の単一ファイル（`dist/MovableDoSolfege.qml`）を使うと、リポジトリ構成のままでも受け入れ確認ができる。生成は「7. 配布物の作り方」の 1 行。
