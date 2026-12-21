@@ -48,7 +48,7 @@
 | いま入っているもの | 見分け方 | 更新方法 |
 |---|---|---|
 | Releases の zip（配布版） | `Plugins\MovableDoSolfege\` に `MovableDoSolfege.qml` だけがある | 2.2 |
-| リポジトリを複製したもの（開発版） | 同じフォルダに `lib\textmatch.js` がある | 本 README の対象外。[docs/development.md](docs/development.md) の「8. 開発版（未リリース）を手元で試す」へ |
+| リポジトリを複製したもの（開発版） | 同じフォルダに `lib\textmatch.js` がある | 本 README の対象外。[docs/development.md](docs/development.md) の「1. 開発版（未リリース）を手元で試す（導入）」へ |
 
 ### 2.2 配布版を新しい版へ差し替える
 
@@ -238,7 +238,7 @@
 
 - **プラグインの一覧に出ない**: プラグインのフォルダが `Plugins/MovableDoSolfege/MovableDoSolfege.qml` になっているか確認し、MuseScore を再起動する
 - **プラグインが二重に出る／片方が動かない**: 配布版とリポジトリ版が同居している。片方を退避して再起動する（2.4）
-- **リポジトリから複製した版で読み込みエラーになる**: 開発版の配置は [docs/development.md](docs/development.md) の「8. 開発版（未リリース）を手元で試す」を参照する
+- **リポジトリから複製した版で読み込みエラーになる**: 開発版の配置は [docs/development.md](docs/development.md) の「1. 開発版（未リリース）を手元で試す（導入）」を参照する
 - **「範囲取得失敗」と出る**: 選択を取り直すか、選択を解除してスコア全体で実行する（選択が取れないときに全体へ広げない仕様）
 - **何も付かない**: 選んだ範囲に音符があるか、画面の判定行（区間ごとの調と確度）が意図どおりかを確認する
 - **階名が重なる**: 先に削除を実行してから付与する。和音の全構成音モードで段が詰まっている場合は、文字サイズを下げるか和音の扱いを変える
@@ -247,7 +247,7 @@
 
 ## 8. 開発・仕様の詳細
 
-- [docs/development.md](docs/development.md) — 長短調の判定アルゴリズム、階名の計算、既存テキストの収集経路、配色の判定、実機での受け入れ確認手順、カスタマイズ
+- [docs/development.md](docs/development.md) — 開発版の動かし方、長短調の判定アルゴリズム、階名の計算、既存テキストの収集経路、配色の判定、実機での受け入れ確認手順、カスタマイズ、リリース手順
 - [docs/acceptance-4.7.8-linux.md](docs/acceptance-4.7.8-linux.md) — MuseScore Studio 4.7.8（Linux）での実機確認の記録
 - [docs/compat.md](docs/compat.md) — 実機 API の互換性記録（probe の結果、環境別）
 - [docs/acceptance-4.7.8-windows.md](docs/acceptance-4.7.8-windows.md) — MuseScore Studio 4.7.8（Windows）での配布版の受け入れ確認

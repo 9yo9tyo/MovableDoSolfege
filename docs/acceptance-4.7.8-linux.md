@@ -1,6 +1,6 @@
-# MuseScore 実機受け入れ確認（development.md 5.2）— MuseScore Studio 4.7.8 / Linux
+# MuseScore 実機受け入れ確認（development.md 6.2）— MuseScore Studio 4.7.8 / Linux
 
-`docs/development.md` の 5.2（共通の確認項目）を、画面のある MuseScore Studio 4.7.8 上で実行した記録です。
+`docs/development.md` の 6.2（共通の確認項目）を、画面のある MuseScore Studio 4.7.8 上で実行した記録です。
 GUI の操作は自動化（Xvfb + xdotool）で行い、ダイアログのスクリーンショットとコンソール出力を採取しました。
 
 ## 環境
@@ -16,7 +16,7 @@ GUI の操作は自動化（Xvfb + xdotool）で行い、ダイアログのス�
 
 スクリーンショットはリポジトリには置かず、Issue #1 のコメントに添付する（下表の「証跡」列はそのファイル名）。
 
-## 結果（development.md 5.2）
+## 結果（development.md 6.2）
 
 | # | 項目 | 判定 | 確認内容 | 証跡 |
 |---|---|---|---|---|
@@ -69,7 +69,7 @@ GUI の操作は自動化（Xvfb + xdotool）で行い、ダイアログのス�
   `WARN InteractiveUriRegister::meta | URI musescore://extensions/... is not registered` と
   `WARN ExtensionViewerDialog does not have a property called action` が出るが、動作に影響は見られない。
 - プラグインの `console.log` は MuseScore 本体のログには出ず、ダイアログ内のコンソール欄にのみ出る。
-  `development.md` 5.1 が指す「プラグインクリエイター」は 4.x には無い。
+  `development.md` 6.1 が指す「プラグインクリエイター」は 4.x には無い。
 - スコアを閉じて開き直した直後にプラグインを再実行したところ、`mscore4portable` が
   セグメンテーションフォルトで終了した（1 回のみ、再現条件は未確定）。
 - 以上の結果は画面のある MuseScore Studio 4.7.8（Linux）でのもので、Windows / macOS は未実施。
