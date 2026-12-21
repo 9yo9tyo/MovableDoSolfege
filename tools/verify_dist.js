@@ -98,6 +98,26 @@ for (const s of corpus) {
 }
 
 // 3) 配布物としての静的性質
+// 関数名とプロパティ名の衝突（QML ではプロパティが優先され、関数呼び出しが
+// TypeError になる。例: プロパティ degreeFifths と関数 degreeFifths()）。
+{
+    const propNames = new Set();
+    const propRe = /\bproperty\s+[A-Za-z_$][\w.]*\s+([A-Za-z_$][\w$]*)\s*:/g;
+    let m;
+    while ((m = propRe.exec(dist))) propNames.add(m[1]);
+    const fnRe = /^\s*function\s+([A-Za-z_$][\w$]*)\s*\(/gm;
+    const collisions = [];
+    while ((m = fnRe.exec(dist))) {
+        if (propNames.has(m[1])) collisions.push(m[1]);
+    }
+    if (collisions.length > 0) {
+        fail("関数名がプロパティ名と衝突しています: " + collisions.join(", "));
+    }
+}
+
+if (/^    var [A-Za-z_$]/m.test(dist)) {
+    fail("dist のオブジェクト直下に var 宣言があります（QML の読み込みに失敗します）");
+}
 if (/TextMatchLib/.test(dist)) fail("dist に TextMatchLib が残っています");
 if (/module\.exports/.test(dist)) fail("dist に module.exports が混入しています");
 if (!/readonly property bool debugMode:\s*false/.test(dist)) fail("dist の debugMode が false ではありません");
